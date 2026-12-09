@@ -33,6 +33,7 @@
     'mensajes': ['administrador', 'secretaria'],
     'galeria': ['administrador'],
     'historias': ['administrador'],
+    'donaciones': ['administrador', 'secretaria'],
     'personal': ['administrador', 'coordinador', 'secretaria', 'consulta'],
     'estudiante': ['estudiante']
   };
@@ -302,6 +303,7 @@
     { id: 'documentos', texto: 'Documentos', icono: '📝', permiso: 'personal' },
     { id: 'registro', texto: 'Registro documental', icono: '🗂️', permiso: 'personal' },
     { id: 'mensajes', texto: 'Mensajes', icono: '📬', permiso: 'mensajes' },
+    { id: 'donaciones', texto: 'Donaciones', icono: '💚', permiso: 'donaciones' },
     { id: 'galeria', texto: 'Galería y videos', icono: '🖼️', permiso: 'galeria' },
     { id: 'historias', texto: 'Historias', icono: '💛', permiso: 'historias' },
     { id: 'maestro', texto: 'Listado maestro', icono: '📚', permiso: 'personal' },
@@ -1273,7 +1275,7 @@
     c.innerHTML = encabezado('Auditoría', 'Últimos 300 eventos. Los registros de auditoría no se pueden modificar ni borrar desde el panel.') +
       '<div class="tarjeta p-4 mb-4 flex flex-col md:flex-row gap-3"><select id="at" class="input md:w-64" aria-label="Tabla"><option value="">Todo</option><option value="certificados">Certificados</option><option value="documentos">Documentos</option>' +
       '<option value="perfiles">Perfiles</option><option value="usuarios (panel)">Usuarios (panel)</option><option value="formatos">Listado maestro</option>' +
-      '<option value="contactos">Mensajes</option><option value="medios">Galería</option><option value="historias">Historias</option></select>' +
+      '<option value="donaciones">Donaciones</option><option value="campanas">Campañas</option><option value="transparencia">Transparencia</option><option value="donacion_config">Ajustes certificado</option><option value="contactos">Mensajes</option><option value="medios">Galería</option><option value="historias">Historias</option></select>' +
       '<input id="aq" class="input md:flex-1" placeholder="Filtrar por registro o correo" aria-label="Filtrar"></div><div id="alista" class="space-y-2"></div>';
     async function cargar() {
       var q = sb.from('auditoria').select('*').order('id', { ascending: false }).limit(300);

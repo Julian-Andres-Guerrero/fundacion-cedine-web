@@ -76,7 +76,7 @@
           <div class="max-w-7xl mx-auto px-6 lg:px-10 h-10 flex items-center justify-between">
             <div class="flex items-center gap-6">
               <a href="tel:+576019087403" class="flex items-center gap-1.5 hover:text-white">${ico(I.phone, 'w-4 h-4 text-cedine-orange')} (601) 908 7403</a>
-              <a href="mailto:administracion@fundacioncedine.org" class="flex items-center gap-1.5 hover:text-white">${ico(I.mail, 'w-4 h-4 text-cedine-orange')} administracion@fundacioncedine.org</a>
+              <a href="mailto:fundacedine@gmail.com" class="flex items-center gap-1.5 hover:text-white">${ico(I.mail, 'w-4 h-4 text-cedine-orange')} fundacedine@gmail.com</a>
             </div>
             <div class="flex items-center gap-2">
               <a href="/verificacion" class="flex items-center gap-1.5 px-3 py-1 rounded-full hover:bg-white/10">${ico(I.check, 'w-4 h-4')} <span data-i18n="nav_verify_short">Mis certificados</span></a>
@@ -121,7 +121,7 @@
               <button id="lang-toggle-mobile" type="button" aria-label="Cambiar idioma" class="rounded-2xl border-2 border-cedine-blue/20 py-2.5 font-display font-bold text-cedine-blue text-sm">ES</button>
               <a href="/admin/" rel="nofollow" class="flex items-center justify-center gap-1.5 rounded-2xl border-2 border-cedine-blue/20 py-2.5 font-display font-semibold text-cedine-blue text-sm">${ico(I.user, 'w-4 h-4')}<span data-i18n="nav_login">Ingresar</span></a>
             </div>
-            <p class="text-center text-xs text-slate-500"><a href="tel:+576019087403" class="underline">(601) 908 7403</a> · <a href="https://wa.me/573125182773" class="underline" target="_blank" rel="noopener">WhatsApp</a></p>
+            <p class="text-center text-xs text-slate-500"><a href="tel:+576019087403" class="underline">(601) 908 7403</a> · <a href="https://wa.me/573172637946" class="underline" target="_blank" rel="noopener">WhatsApp</a></p>
           </div>
         </aside>
       </div>
@@ -181,8 +181,9 @@
             <p class="text-white font-semibold text-xs">FUNDACIÓN CENTRO DE DIAGNÓSTICO DE NECESIDADES EDUCATIVAS</p>
             <p class="text-blue-100 text-xs">NIT 900.773.102-4 • Cámara de Comercio de Bogotá (Matrícula S00047132)</p>
             <p class="text-blue-100 text-xs">Calle 11 A No. 35 23 • Bogotá D.C., Colombia</p>
-            <p class="text-blue-100 text-xs">Tel: +57 (601) 908 7403 / 317 263 7946 / +57 312 518 2773</p>
-            <p class="text-blue-100 text-xs">Correo: <a href="mailto:administracion@fundacioncedine.org" class="text-white underline underline-offset-2 hover:text-cedine-orange">administracion@fundacioncedine.org</a> / <a href="mailto:fundacedine@gmail.com" class="text-white underline underline-offset-2 hover:text-cedine-orange">fundacedine@gmail.com</a></p>
+            <p class="text-blue-100 text-xs">Tel: +57 (601) 908 7403 / +57 317 263 7946</p>
+            <p class="text-blue-100 text-xs">Correo: <a href="mailto:fundacedine@gmail.com" class="text-white underline underline-offset-2 hover:text-cedine-orange">fundacedine@gmail.com</a></p>
+            <p class="text-xs pt-2"><span class="text-cedine-green-light font-semibold">Donaciones:</span> <span class="text-blue-100">Bancolombia ahorros</span> <strong class="font-mono">589-000053-75</strong> <span class="text-blue-100">· Nequi/Daviplata</span> <strong class="font-mono">312 518 2773</strong> · <a href="/donar#reportar" class="text-white underline underline-offset-2 hover:text-cedine-orange">Certificado tributario (solo Bancolombia)</a></p>
           </div>
 
           <nav aria-label="Enlaces del pie de página" class="flex flex-wrap gap-6 text-sm text-blue-100">
@@ -206,6 +207,10 @@
             <a href="/politica-de-cookies" class="hover:text-cedine-orange underline underline-offset-4 transition">Política de Cookies</a>
             <span aria-hidden="true">·</span>
             <a href="/terminos" class="hover:text-cedine-orange underline underline-offset-4 transition">Términos y Condiciones</a>
+            <span aria-hidden="true">·</span>
+            <a href="/transparencia" class="hover:text-cedine-orange underline underline-offset-4 transition">Transparencia (RTE)</a>
+            <span aria-hidden="true">·</span>
+            <a href="/transparencia#accesibilidad" class="hover:text-cedine-orange underline underline-offset-4 transition">Accesibilidad</a>
             <span aria-hidden="true">·</span>
             <button type="button" data-cookie-settings class="hover:text-cedine-orange underline underline-offset-4 transition">Configurar cookies</button>
           </div>

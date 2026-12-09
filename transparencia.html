@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transparencia y Régimen Tributario Especial | Fundación CEDINE • Bogotá</title>
+  <meta name="description" content="Información de la Fundación CEDINE (NIT 900.773.102-4) como entidad del Régimen Tributario Especial: registro web art. 364-5 del Estatuto Tributario, donaciones, informes y accesibilidad." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://fundacioncedine.org/transparencia" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/isotipo-cedine.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/custom.css" />
+  <!-- Tailwind al final: sus utilidades prevalecen sobre Swiper/AOS/custom.css -->
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=4" />
+</head>
+<body class="bg-cedine-cream text-slate-800 antialiased overflow-x-hidden selection:bg-cedine-orange-dark selection:text-white">
+
+  <div id="global-header"></div>
+
+  <main>
+  <section class="relative pt-40 pb-20 px-6 bg-cedine-blue text-white overflow-hidden">
+    <div aria-hidden="true" class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-cedine-green/20 blur-3xl"></div>
+    <div class="relative max-w-3xl mx-auto text-center">
+      <span class="inline-block px-4 py-1.5 rounded-full bg-white/10 text-cedine-green-light font-display font-semibold text-xs uppercase tracking-wider mb-4">Régimen Tributario Especial</span>
+      <h1 class="font-display font-bold text-3xl sm:text-5xl leading-tight mb-5">Transparencia</h1>
+      <p class="text-blue-100 text-base sm:text-lg">Publicamos la información de nuestro registro web ante la DIAN (artículo 364-5 del Estatuto Tributario) para que donantes y ciudadanía conozcan cómo trabajamos y en qué usamos los recursos.</p>
+    </div>
+  </section>
+
+  <section class="py-16 px-6 -mt-10">
+    <div class="max-w-5xl mx-auto">
+      <div class="grid sm:grid-cols-3 gap-4 mb-10" id="tr-resumen">
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100"><p class="text-xs font-display font-bold uppercase tracking-wider text-slate-500">NIT</p><p class="font-mono font-bold text-xl text-cedine-blue mt-1">900.773.102-4</p></div>
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100"><p class="text-xs font-display font-bold uppercase tracking-wider text-slate-500">Donaciones certificadas <span id="tr-anio"></span></p><p class="font-bold text-xl text-cedine-green-dark mt-1" id="tr-total">—</p></div>
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100"><p class="text-xs font-display font-bold uppercase tracking-wider text-slate-500">Donantes</p><p class="font-bold text-xl text-cedine-orange-dark mt-1" id="tr-cant">—</p></div>
+      </div>
+
+      <h2 class="font-display font-bold text-2xl text-cedine-blue mb-2">Registro web (art. 364-5 E.T.)</h2>
+      <p class="text-sm text-slate-600 mb-6">Por protección de datos personales (Ley 1581 de 2012), las donaciones se publican en valor global, sin identificar a cada donante.</p>
+      <div id="tr-lista" class="space-y-3"><p class="text-slate-500">Cargando información...</p></div>
+
+      <section id="accesibilidad" class="mt-14 bg-white rounded-3xl p-8 shadow-sm border border-slate-100 scroll-mt-28">
+        <h2 class="font-display font-bold text-2xl text-cedine-blue mb-3">Declaración de accesibilidad</h2>
+        <p class="text-slate-700 leading-relaxed mb-3">La Fundación CEDINE quiere que todas las personas puedan usar este sitio. Lo construimos siguiendo las Pautas de Accesibilidad para el Contenido Web (WCAG 2.1, nivel AA), que son la base de la Norma Técnica Colombiana NTC 5854 y del Anexo 1 de la Resolución 1519 de 2020 del MinTIC.</p>
+        <ul class="list-disc pl-6 text-slate-700 space-y-1 mb-3">
+          <li>Contraste de colores verificado para lectura cómoda.</li>
+          <li>Navegación completa con teclado y enlace «Saltar al contenido».</li>
+          <li>Textos alternativos en imágenes y formularios con etiquetas claras.</li>
+          <li>Si tu sistema tiene activado «reducir movimiento», desactivamos animaciones y efectos.</li>
+          <li>Diseño adaptable a celulares, tabletas y computadores.</li>
+        </ul>
+        <p class="text-slate-700">¿Encontraste una barrera? Escríbenos a <a href="mailto:fundacedine@gmail.com" class="text-cedine-blue underline">fundacedine@gmail.com</a> o por WhatsApp al <a href="https://wa.me/573172637946" class="text-cedine-blue underline" target="_blank" rel="noopener">+57 317 263 7946</a> y te ayudamos por otro medio.</p>
+      </section>
+    </div>
+  </section>
+  </main>
+
+  <div id="global-footer"></div>
+
+  <script src="assets/js/layout.js"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/transparencia.js?v=1"></script>
+</body>
+</html>

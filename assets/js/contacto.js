@@ -79,7 +79,7 @@
       ok.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (window.gtag) window.gtag('event', 'generate_lead', { form: 'contacto', tipo: d.tipo });
     } catch (ex) {
-      mostrarError(ex.message + ' Si el problema sigue, escríbenos a administracion@fundacioncedine.org o por WhatsApp al +57 312 518 2773.');
+      mostrarError(ex.message + ' Si el problema sigue, escríbenos a fundacedine@gmail.com o por WhatsApp al +57 317 263 7946.');
       btn.disabled = false; btn.textContent = txt;
     }
   });

@@ -1,4 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Accesibilidad: respetar "reducir movimiento" del sistema (WCAG 2.3.3)
+  const reducirMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   // 1. Inicializar animaciones AOS (Animate On Scroll)
   if (typeof AOS !== 'undefined') {
     AOS.init({
@@ -6,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
       easing: 'ease-out-cubic',
       once: true,
       offset: 60,
+      disable: reducirMovimiento,
     });
   }
 
@@ -56,14 +60,14 @@ document.addEventListener('DOMContentLoaded', () => {
     ticking = false;
   }
 
-  window.addEventListener('scroll', () => {
+  if (!reducirMovimiento) window.addEventListener('scroll', () => {
     if (!ticking) {
       window.requestAnimationFrame(updateParallax);
       ticking = true;
     }
   }, { passive: true });
 
-  updateParallax();
+  if (!reducirMovimiento) updateParallax();
 
   // 4. Contadores Animados con IntersectionObserver
   const counters = document.querySelectorAll('.counter');
@@ -83,13 +87,14 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(step);
       } else {
         counter.innerText = target;
+        counter.classList.add('contador-pulso');
       }
     };
 
     requestAnimationFrame(step);
   };
 
-  if ('IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window && !reducirMovimiento) {
     const counterObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {

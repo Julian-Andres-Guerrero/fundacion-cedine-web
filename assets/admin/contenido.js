@@ -87,6 +87,20 @@
     var cont = $('#g-lista'); if (!cont) return;
     if (r.error) { cont.innerHTML = '<p class="text-red-700">' + esc(A.errorTexto(r.error)) + '</p>'; return; }
     var lista = r.data || [];
+    // Aviso de borradores + publicación masiva
+    var borr = lista.filter(function (m) { return !m.publicado; });
+    var aviso = $('#g-borradores');
+    if (!aviso) { cont.insertAdjacentHTML('beforebegin', '<div id="g-borradores"></div>'); aviso = $('#g-borradores'); }
+    aviso.innerHTML = borr.length ? '<div class="tarjeta p-4 mb-4 flex flex-wrap items-center gap-3 border-l-4 border-amber-500">' +
+      '<p class="text-sm flex-1 min-w-[14rem]">📝 Hay <strong>' + borr.length + '</strong> ' + (pestanaGal === 'foto' ? 'foto(s)' : 'video(s)') + ' en <strong>borrador</strong>: no se ven en la página pública hasta publicarlas.</p>' +
+      '<button type="button" class="btn btn-primario btn-chico" id="g-pub-todos">✅ Publicar todos los borradores</button></div>' : '';
+    if (borr.length) $('#g-pub-todos').addEventListener('click', async function () {
+      if (!(await A.confirmar('¿Publicar ' + borr.length + ' borrador(es)?', '<p>Quedarán visibles en <strong>fundacioncedine.org/galeria</strong>. Confirma que revisaste el pixelado de todas.</p>', 'Sí, publicar'))) return;
+      var ids = borr.map(function (m) { return m.id; });
+      var r3 = await sb.from('medios').update({ publicado: true, actualizado_en: new Date().toISOString() }).in('id', ids).select('id');
+      if (r3.error) return A.toast(A.errorTexto(r3.error), 'error');
+      A.toast((r3.data || []).length + ' publicado(s) en la galería.', 'ok'); listar(c);
+    });
     cont.innerHTML = lista.length ? lista.map(function (m, i) {
       var img = m.tipo === 'foto' ? urlFoto(m.storage_path) : 'https://i.ytimg.com/vi/' + m.youtube_id + '/hqdefault.jpg';
       return '<article class="tarjeta overflow-hidden flex flex-col ' + (m.publicado ? '' : 'opacity-60') + '">' +
@@ -166,7 +180,7 @@
         '<div><label class="etiqueta req" for="fl-album">Jornada o álbum</label><input id="fl-album" class="input" maxlength="80" value="' + esc(carpeta) + '" placeholder="Ej.: Jornada Un Día para Soñar 2026"></div>' +
         '<div><label class="etiqueta" for="fl-titulo">Descripción (se aplica a todas; luego puedes editar cada una)</label><input id="fl-titulo" class="input" maxlength="140"></div>' +
         '<div><label class="etiqueta" for="fl-aut">Autorizaciones AUT-001 de las personas que se ven sin pixelar</label><input id="fl-aut" class="input" maxlength="300" placeholder="Ej.: AUT-001-2026-0003, AUT-001-2026-0004"></div>' +
-        '<label class="flex items-start gap-2 text-sm"><input type="checkbox" id="fl-pub" class="mt-1"> Publicar de inmediato en la galería (si no, quedan como borrador)</label>' +
+        '<label class="flex items-start gap-2 text-sm"><input type="checkbox" id="fl-pub" class="mt-1" checked> Publicar en la galería al terminar (desmárcalo para dejarlas como borrador)</label>' +
         '<p class="text-sm text-slate-600">El sistema pixelará las caras de todas las fotos automáticamente. Después verás una cuadrícula para revisarlas, ajustar las que necesites y quitar las que no quieras subir.</p>' +
         '<div class="flex justify-end gap-2"><button type="button" class="btn btn-secundario" data-cerrar>Cancelar</button><button class="btn btn-primario">Procesar fotos</button></div></form>',
         { alCerrar: function () { resolve(null); } });

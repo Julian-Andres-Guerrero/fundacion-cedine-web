@@ -230,6 +230,11 @@
         var colW = (W - 2 * MX) / porFila;
         grupo.forEach(function (f, j) {
           var cx = MX + colW * j + colW / 2, lw = Math.min(70, colW - 10);
+          if (f.imagen && f.imagen.data) {   // firma escaneada (PNG/JPG) sobre la línea
+            var fh = 17, fw = Math.min(lw, fh * (f.imagen.ancho || 3) / (f.imagen.alto || 1));
+            if (fw === lw) fh = fw * (f.imagen.alto || 1) / (f.imagen.ancho || 3);
+            try { doc.addImage(f.imagen.data, f.imagen.tipo || 'PNG', cx - fw / 2, y - fh - 0.5, fw, fh, undefined, 'FAST'); } catch (e) {}
+          }
           doc.setDrawColor.apply(doc, TEXTO); doc.setLineWidth(0.3);
           doc.line(cx - lw / 2, y, cx + lw / 2, y);
           var yy = y + 4.5;

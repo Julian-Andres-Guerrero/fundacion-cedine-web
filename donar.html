@@ -17,7 +17,7 @@
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/custom.css" />
   <!-- Tailwind al final: sus utilidades prevalecen sobre Swiper/AOS/custom.css -->
-  <link rel="stylesheet" href="/assets/css/tailwind.css?v=3" />
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=4" />
 </head>
 <body class="bg-cedine-cream text-slate-800 antialiased overflow-x-hidden selection:bg-cedine-orange selection:text-white">
 
@@ -38,6 +38,9 @@
     </div>
   </section>
 
+  <!-- Termómetro de campaña (se llena desde el panel → Donaciones → Campañas) -->
+  <section id="termometros" class="px-6 -mt-10 relative z-10" hidden aria-label="Campañas activas"></section>
+
   <!-- ==================== CANALES DE DONACIÓN Y DATOS LEGALES ==================== -->
   <section class="py-20 px-6 bg-white">
     <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-start">
@@ -54,7 +57,7 @@
             Tu donación se certifica y te da descuento en tu impuesto de renta
           </h2>
           <p class="text-sm text-slate-700 leading-relaxed">
-            Como Entidad Sin Ánimo de Lucro (ESAL) calificada, expedimos <strong>Certificado de Donación</strong> válido ante la DIAN para personas naturales y empresas (descuento tributario conforme al Art. 257 del Estatuto Tributario). Solicítalo enviando tu comprobante a <strong>administracion@fundacioncedine.org</strong> o <strong>fundacedine@gmail.com</strong>.
+            Como Entidad Sin Ánimo de Lucro (ESAL) calificada, expedimos <strong>Certificado de Donación</strong> válido ante la DIAN para personas naturales y empresas (descuento tributario conforme al Art. 257 del Estatuto Tributario). Solicítalo enviando tu comprobante a <strong>fundacedine@gmail.com</strong>.
           </p>
         </div>
 
@@ -90,11 +93,11 @@
               <strong>Teléfonos y WhatsApp:</strong>
               <a href="tel:+576019087403" class="text-cedine-blue underline hover:text-cedine-orange">908 7403</a> /
               <a href="tel:+573172637946" class="text-cedine-blue underline hover:text-cedine-orange">317 263 7946</a> /
-              <a href="https://wa.me/573125182773" target="_blank" rel="noopener" class="text-cedine-blue font-semibold underline hover:text-cedine-orange">+57 312 518 2773</a>
+              <a href="https://wa.me/573172637946" target="_blank" rel="noopener" class="text-cedine-blue font-semibold underline hover:text-cedine-orange">+57 317 263 7946</a>
             </li>
             <li>
-              <strong>Correo Institucional:</strong>
-              <a href="mailto:administracion@fundacioncedine.org" class="text-cedine-blue font-semibold underline hover:text-cedine-orange">administracion@fundacioncedine.org</a> / <a href="mailto:fundacedine@gmail.com" class="text-cedine-blue font-semibold underline hover:text-cedine-orange">fundacedine@gmail.com</a>
+              <strong>Correo:</strong>
+              <a href="mailto:fundacedine@gmail.com" class="text-cedine-blue font-semibold underline hover:text-cedine-orange">fundacedine@gmail.com</a>
             </li>
           </ul>
         </div>
@@ -110,7 +113,7 @@
             <!-- Canal 1: Nequi / Daviplata -->
             <div class="bg-white/10 rounded-2xl p-4 border border-white/15 flex items-center justify-between gap-2">
               <div>
-                <span class="text-xs text-cedine-orange-light font-bold uppercase block">Nequi / Daviplata Oficial:</span>
+                <span class="text-xs text-cedine-orange-light font-bold uppercase block">Nequi / Daviplata Oficial:</span><span class="text-[11px] text-blue-100 block">Aporte rápido · sin certificado tributario</span>
                 <strong class="font-mono text-lg">312 518 2773</strong>
               </div>
               <button onclick="copyText('3125182773', this)" class="px-3.5 py-1.5 rounded-lg bg-cedine-orange-dark text-white text-xs font-display font-semibold hover:brightness-110 transition">
@@ -118,26 +121,118 @@
               </button>
             </div>
 
-            <!-- Canal 2: Cuenta Bancaria (Completar número de cuenta exacta) -->
+            <!-- Canal 2: Cuenta Bancaria (certificación Bancolombia del 07-dic-2026) -->
             <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
-              <span class="text-xs text-cedine-green-light font-bold uppercase block mb-1">Transferencia Bancaria (Titular: Fundación CEDINE):</span>
-              <p class="text-xs text-blue-100 mb-1">NIT Titular: <strong class="font-mono text-white">900.773.102-4</strong></p>
-              <p class="text-sm font-semibold text-white">Cuenta de Ahorros • Solicita el número exacto o certificado por WhatsApp</p>
+              <span class="text-xs text-cedine-green-light font-bold uppercase block mb-1">Bancolombia · Cuenta de Ahorros · ✅ Con certificado tributario</span>
+              <div class="flex items-center justify-between gap-2">
+                <strong class="font-mono text-lg tracking-wide">589-000053-75</strong>
+                <button type="button" onclick="copyText('58900005375', this)" class="px-3.5 py-1.5 rounded-lg bg-cedine-orange-dark text-white text-xs font-display font-semibold hover:brightness-110 transition">Copiar</button>
+              </div>
+              <p class="text-xs text-blue-100 mt-1">Titular: Fundación Centro de Diagnóstico de Necesidades Educativas · NIT <strong class="font-mono text-white">900.773.102-4</strong></p>
             </div>
 
             <!-- Paso de Confirmación -->
             <div class="bg-white/5 rounded-2xl p-4 border border-white/10 text-xs text-blue-100 leading-relaxed">
               <strong class="text-white block mb-1">¿Necesitas Certificado de Donación (RTE)?</strong>
-              Envía tu comprobante junto con tu nombre/razón social y cédula/NIT al WhatsApp <strong>+57 312 518 2773</strong> o a los correos <strong>administracion@fundacioncedine.org</strong> / <strong>fundacedine@gmail.com</strong>.
+              Solo para donaciones a la cuenta Bancolombia: después de transferir, reporta tu aporte en el formulario de abajo. Lo verificamos con el banco y te enviamos el certificado a tu correo.
             </div>
           </div>
 
-          <a href="https://wa.me/573125182773?text=Hola%20Fundaci%C3%B3n%20CEDINE,%20acabo%20de%20realizar%20un%20aporte%20/%20deseo%20los%20datos%20de%20cuenta%20para%20donar." target="_blank" rel="noopener" class="mt-7 w-full bg-cedine-green hover:brightness-105 text-cedine-blue-dark font-display font-bold text-center py-4 px-6 rounded-full shadow-md transition flex items-center justify-center gap-2">
-            <span>Enviar Comprobante / Donar por WhatsApp</span>
+          <a href="#reportar" class="mt-7 w-full bg-cedine-green hover:brightness-105 text-cedine-blue-dark font-display font-bold text-center py-4 px-6 rounded-full shadow-md transition flex items-center justify-center gap-2">
+            <span aria-hidden="true">🧾</span><span>Ya doné: quiero mi certificado</span>
           </a>
+          <a href="https://wa.me/573172637946?text=Hola%20Fundaci%C3%B3n%20CEDINE%2C%20tengo%20una%20pregunta%20sobre%20donaciones." target="_blank" rel="noopener" class="mt-3 block text-center text-xs text-blue-100 underline underline-offset-2 hover:text-white">¿Dudas? Escríbenos por WhatsApp</a>
         </div>
       </div>
 
+    </div>
+  </section>
+
+
+  <!-- ==================== REPORTA TU DONACIÓN → CERTIFICADO ==================== -->
+  <section id="reportar" class="py-20 px-6 bg-cedine-cream scroll-mt-24">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-display font-bold uppercase tracking-wider text-cedine-green-dark">Certificado de donación</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-cedine-blue mt-1">Reporta tu donación y recibe tu certificado</h2>
+        <p class="inline-block mt-4 bg-amber-50 border border-amber-300 text-amber-900 text-sm font-semibold rounded-2xl px-4 py-2">🏦 El certificado tributario se expide <strong>solo para donaciones a la cuenta de ahorros Bancolombia 589-000053-75</strong> (o en especie). Los aportes por Nequi o Daviplata no reciben certificado.</p>
+        <p class="text-slate-600 mt-3">Fundación CEDINE pertenece al Régimen Tributario Especial. Con el certificado puedes tomar el <strong>descuento del 25 % del valor donado</strong> en tu declaración de renta (art. 257 del Estatuto Tributario), sujeto a los límites de ley. Consulta con tu contador.</p>
+      </div>
+
+      <ol class="grid sm:grid-cols-3 gap-4 mb-10" aria-label="Cómo funciona">
+        <li class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm"><span class="paso-num">1</span><h3 class="font-display font-semibold text-cedine-blue mt-3">Dona</h3><p class="text-sm text-slate-600 mt-1">Transfiere o consigna a la cuenta de ahorros Bancolombia <strong>589-000053-75</strong> y guarda el comprobante.</p></li>
+        <li class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm"><span class="paso-num">2</span><h3 class="font-display font-semibold text-cedine-blue mt-3">Reporta</h3><p class="text-sm text-slate-600 mt-1">Llena este formulario con tus datos y adjunta el comprobante.</p></li>
+        <li class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm"><span class="paso-num">3</span><h3 class="font-display font-semibold text-cedine-blue mt-3">Recibe</h3><p class="text-sm text-slate-600 mt-1">Verificamos el ingreso y te enviamos el certificado firmado por el representante legal y el contador.</p></li>
+      </ol>
+
+      <form id="form-donacion" class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-100" novalidate>
+        <fieldset>
+          <legend class="font-display font-bold text-lg text-cedine-blue mb-3">¿Quién donó?</legend>
+          <div class="flex flex-wrap gap-3 mb-5" role="radiogroup">
+            <label class="opcion-chip"><input type="radio" name="tipo_persona" value="natural" checked> 🙋 Persona natural</label>
+            <label class="opcion-chip"><input type="radio" name="tipo_persona" value="juridica"> 🏢 Empresa</label>
+          </div>
+          <div class="grid sm:grid-cols-6 gap-4">
+            <div class="sm:col-span-2"><label class="campo-etq" for="d-tdoc">Tipo de documento</label>
+              <select id="d-tdoc" name="tipo_documento" class="campo" required><option value="CC">Cédula de ciudadanía</option><option value="CE">Cédula de extranjería</option><option value="PPT">Permiso por protección temporal</option><option value="PAS">Pasaporte</option><option value="NIT">NIT</option></select></div>
+            <div class="sm:col-span-2"><label class="campo-etq" for="d-doc">Número <span class="text-red-700" aria-hidden="true">*</span></label>
+              <input id="d-doc" name="documento" class="campo" inputmode="numeric" autocomplete="off" maxlength="20" required placeholder="Sin puntos"></div>
+            <div class="sm:col-span-2"><label class="campo-etq" for="d-tel">Celular</label>
+              <input id="d-tel" name="telefono" class="campo" type="tel" autocomplete="tel" maxlength="20"></div>
+            <div class="sm:col-span-3"><label class="campo-etq" for="d-nombre"><span id="d-nombre-etq">Nombre completo</span> <span class="text-red-700" aria-hidden="true">*</span></label>
+              <input id="d-nombre" name="nombre" class="campo" autocomplete="name" maxlength="150" required></div>
+            <div class="sm:col-span-3"><label class="campo-etq" for="d-email">Correo (allí llega el certificado) <span class="text-red-700" aria-hidden="true">*</span></label>
+              <input id="d-email" name="email" class="campo" type="email" autocomplete="email" maxlength="254" required></div>
+            <div class="sm:col-span-2"><label class="campo-etq" for="d-ciudad">Ciudad</label>
+              <input id="d-ciudad" name="ciudad" class="campo" autocomplete="address-level2" maxlength="80"></div>
+            <div class="sm:col-span-4"><label class="campo-etq" for="d-dir">Dirección</label>
+              <input id="d-dir" name="direccion" class="campo" autocomplete="street-address" maxlength="150"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="mt-8">
+          <legend class="font-display font-bold text-lg text-cedine-blue mb-3">Tu donación</legend>
+          <div class="flex flex-wrap gap-3 mb-5" role="radiogroup">
+            <label class="opcion-chip"><input type="radio" name="clase_bien" value="dinero" checked> 💵 Dinero</label>
+            <label class="opcion-chip"><input type="radio" name="clase_bien" value="especie"> 📦 En especie (bienes)</label>
+          </div>
+          <div class="grid sm:grid-cols-6 gap-4">
+            <div class="sm:col-span-2"><label class="campo-etq" for="d-valor"><span id="d-valor-etq">Valor donado (COP)</span> <span class="text-red-700" aria-hidden="true">*</span></label>
+              <input id="d-valor" name="valor" class="campo font-mono" inputmode="numeric" autocomplete="off" required placeholder="$ 0"></div>
+            <div class="sm:col-span-2"><label class="campo-etq" for="d-fecha">Fecha de la donación <span class="text-red-700" aria-hidden="true">*</span></label>
+              <input id="d-fecha" name="fecha" class="campo" type="date" required></div>
+            <div class="sm:col-span-2"><label class="campo-etq" for="d-medio">¿Cómo donaste? <span class="text-red-700" aria-hidden="true">*</span></label>
+              <select id="d-medio" name="medio" class="campo" required><option value="transferencia">Transferencia a Bancolombia</option><option value="consignacion">Consignación en Bancolombia</option><option value="especie">Entrega de bienes (especie)</option></select></div>
+            <div id="d-especie-caja" class="sm:col-span-6" hidden><label class="campo-etq" for="d-especie">Describe los bienes donados <span class="text-red-700" aria-hidden="true">*</span></label>
+              <textarea id="d-especie" name="descripcion_especie" class="campo" rows="2" maxlength="500" placeholder="Ej.: 30 kits escolares (cuaderno, colores, lápices)"></textarea></div>
+            <div class="sm:col-span-3"><label class="campo-etq" for="d-ref">N.º de comprobante o referencia</label>
+              <input id="d-ref" name="referencia" class="campo" maxlength="80"></div>
+            <div class="sm:col-span-3"><label class="campo-etq" for="d-campana">¿Para qué campaña?</label>
+              <select id="d-campana" name="campana_id" class="campo"><option value="">Donde más se necesite</option></select></div>
+            <div class="sm:col-span-6"><label class="campo-etq" for="d-comp"><span id="d-comp-etq">Comprobante (foto o PDF, máx. 5 MB)</span> <span id="d-comp-req" class="text-red-700" aria-hidden="true">*</span></label>
+              <input id="d-comp" name="comprobante" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="sr-only">
+              <label for="d-comp" class="zona-archivo" id="d-zona"><span aria-hidden="true" class="text-2xl">📎</span><span id="d-comp-nombre">Toca para elegir el archivo o arrástralo aquí</span></label></div>
+            <div class="sm:col-span-6"><label class="campo-etq" for="d-msg">Mensaje para la fundación (opcional)</label>
+              <textarea id="d-msg" name="mensaje" class="campo" rows="2" maxlength="500"></textarea></div>
+          </div>
+        </fieldset>
+
+        <div class="trampa" aria-hidden="true"><label>No llenar <input name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
+
+        <label class="flex items-start gap-3 mt-6 text-sm text-slate-700">
+          <input type="checkbox" id="d-acepta" class="mt-1 w-5 h-5 accent-cedine-blue" required>
+          <span>Autorizo a la Fundación CEDINE a tratar mis datos personales para verificar la donación, emitir el certificado tributario y reportar a la DIAN cuando la ley lo exija, según la <a href="/politica-de-datos" class="text-cedine-blue underline">Política de Tratamiento de Datos</a> (Ley 1581 de 2012).</span>
+        </label>
+
+        <p id="d-error" class="mt-5 text-sm text-red-700 font-semibold" role="alert" hidden></p>
+        <button id="d-enviar" type="submit" class="mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-cedine-orange-dark hover:bg-cedine-orange-deep text-white font-display font-bold py-4 px-10 rounded-full shadow-lg transition disabled:opacity-60">Enviar reporte de donación</button>
+      </form>
+
+      <div id="d-ok" class="bg-white rounded-3xl p-10 shadow-xl border border-slate-100 text-center" hidden tabindex="-1">
+        <div class="text-5xl" aria-hidden="true">💚</div>
+        <h3 class="font-display font-bold text-2xl text-cedine-blue mt-3">¡Gracias por tu donación!</h3>
+        <p class="text-slate-600 mt-2">Tu radicado es <strong id="d-radicado" class="font-mono text-cedine-blue"></strong>. Verificaremos el ingreso y te enviaremos el certificado a <strong id="d-ok-email"></strong>.</p>
+      </div>
     </div>
   </section>
 
@@ -147,5 +242,7 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/campanas.js?v=1"></script>
+  <script src="assets/js/donar.js?v=1"></script>
 </body>
 </html>

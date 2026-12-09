@@ -8,7 +8,7 @@
 
   var FUNDACION = 'FUNDACIÓN CEDINE — Centro de Diagnóstico de Necesidades Educativas, NIT 900.773.102-4';
   var DIRECCION = 'Calle 11 A No. 35-23, barrio Pensilvania, Bogotá D.C.';
-  var CORREOS = 'administracion@fundacioncedine.org / fundacedine@gmail.com';
+  var CORREOS = 'fundacedine@gmail.com'; // administracion@fundacioncedine.org en mantenimiento (dic-2026)
   var REP_LEGAL = 'Wilian Alfonso Pardo Martinez';
   var hoy = function () { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 

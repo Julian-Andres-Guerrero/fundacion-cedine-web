@@ -35,8 +35,8 @@
     "logo": "https://fundacioncedine.org/assets/img/imagotipo-cedine.svg",
     "slogan": "Cuestión de actitud",
     "description": "Entidad sin ánimo de lucro en Bogotá, Colombia dedicada al diagnóstico pedagógico, inclusión, zooterapia asistida con perros, terapia motriz al aire libre, terapia acuática y formación para el trabajo.",
-    "telephone": "+57-312-518-2773",
-    "email": ["administracion@fundacioncedine.org", "fundacedine@gmail.com"],
+    "telephone": "+57-317-263-7946",
+    "email": "fundacedine@gmail.com",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Cl 11A No. 35-23",
@@ -70,20 +70,35 @@
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/custom.css" />
   <!-- Tailwind al final: sus utilidades prevalecen sobre Swiper/AOS/custom.css -->
-  <link rel="stylesheet" href="/assets/css/tailwind.css?v=3" />
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=4" />
 </head>
 <body class="bg-cedine-cream text-slate-800 antialiased overflow-x-hidden selection:bg-cedine-orange selection:text-white">
 
   <div id="global-header"></div>
 
   <!-- ==================== HERO SECTION PARALLAX ==================== -->
-  <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-16">
-    <div class="parallax-bg absolute inset-0 z-0 bg-cover bg-center" data-speed="0.35" style="background-image: url('assets/media/fotos/jornada-01.jpg');">
-      <div class="absolute inset-0 bg-gradient-to-r from-cedine-blue/90 via-cedine-blue/80 to-cedine-blue/65"></div>
+  <section class="heroandes relative min-h-screen flex items-center justify-center overflow-hidden pt-36 sm:pt-40" aria-label="Presentación">
+    <!-- Paisaje andino por capas (parallax con scroll y mouse). Ilustración: sin fotos de niños. -->
+    <div class="heroandes-escena" aria-hidden="true">
+      <div class="capa" data-prof="0.05"><div class="heroandes-cielo"></div></div>
+      <div class="capa" data-prof="0.12"><div class="heroandes-sol"></div></div>
+      <div class="capa heroandes-nubes" data-prof="0.18">
+        <span class="nube n1"></span><span class="nube n2"></span><span class="nube n3"></span>
+      </div>
+      <svg class="capa heroandes-svg" data-prof="0.22" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice"><path fill="#2B5F91" d="M0 400V210l90-60 80 40 120-110 110 90 90-40 150 120 110-80 130 70 140-130 140 110 100-40 180 90v140z"/></svg>
+      <svg class="capa heroandes-svg" data-prof="0.32" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice"><path fill="#3D6B1E" d="M0 400V260c120-70 220-90 340-40s200 40 300-20 230-70 360 0 250 50 440-30v230z"/></svg>
+      <svg class="capa heroandes-svg" data-prof="0.45" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice">
+        <path fill="#5E9A35" d="M0 400V310c160-50 300-60 470-10s290 30 430-20 330-40 540 30v90z"/>
+        <g class="casitas"><path fill="#FDFBF7" d="M300 300h46v-30l-23-18-23 18zM1010 284h52v-32l-26-20-26 20z"/><path fill="#B85400" d="M296 272l27-22 27 22zM1006 254l30-24 30 24z"/><path fill="#143A61" d="M318 300v-14h10v14zM1031 284v-15h11v15z"/></g>
+      </svg>
+      <svg class="capa heroandes-svg" data-prof="0.6" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice">
+        <path fill="#91BE66" d="M0 400V350c200-40 380-40 600 0s420 30 560-10 220-20 280 0v60z"/>
+        <g fill="#3D6B1E"><circle cx="160" cy="342" r="16"/><rect x="157" y="350" width="6" height="18"/><circle cx="1290" cy="336" r="19"/><rect x="1287" y="346" width="6" height="20"/></g>
+      </svg>
+      <div class="capa heroandes-flotantes" data-prof="0.3" data-mouse="18">
+        <span class="flot f1">💛</span><span class="flot f2">📚</span><span class="flot f3">🐾</span><span class="flot f4">⭐</span><span class="flot f5">🎨</span>
+      </div>
     </div>
-
-    <div class="parallax-layer hidden md:block absolute -right-24 top-28 w-96 h-96 rounded-full border-[18px] border-cedine-green/25 pointer-events-none" data-speed="-0.15"></div>
-    <div class="parallax-layer hidden md:block absolute -left-20 bottom-16 w-72 h-72 rounded-full border-[14px] border-cedine-orange/25 pointer-events-none" data-speed="0.2"></div>
 
     <div class="relative z-10 max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
       <div class="lg:col-span-8 text-white">
@@ -128,6 +143,9 @@
       </div>
     </div>
   </section>
+
+  <!-- Termómetro de la campaña activa (Panel → Donaciones → Campañas) -->
+  <section id="termometros" class="px-6 -mt-14 relative z-20" hidden aria-label="Campañas activas"></section>
 
   <!-- ==================== ACCESOS RÁPIDOS ==================== -->
   <section class="py-20 px-6 bg-white">
@@ -234,5 +252,7 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/efectos.js?v=1"></script>
+  <script src="assets/js/campanas.js?v=1"></script>
 </body>
 </html>
