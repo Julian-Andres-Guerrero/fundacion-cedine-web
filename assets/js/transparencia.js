@@ -24,7 +24,7 @@
           '<span class="paso-num shrink-0">' + (i + 1) + '</span><span class="flex-1">' + esc(n) + '</span>' +
           '<span class="text-xs font-sans font-normal ' + (g.length ? 'text-cedine-green-dark' : 'text-slate-500') + '">' + (g.length ? 'Publicado' : 'En actualización') + '</span></summary>' +
           '<div class="px-5 pb-5 text-sm text-slate-700 leading-relaxed">' + (g.length ? g.map(function (f) {
-            var url = f.archivo_path ? URL + '/storage/v1/object/public/transparencia/' + f.archivo_path.split('/').map(encodeURIComponent).join('/') : f.enlace;
+            var url = f.archivo_path ? URL + '/storage/v1/object/public/transparencia/' + f.archivo_path.split('/').map(encodeURIComponent).join('/') : (/^https:\/\//i.test(f.enlace || '') ? f.enlace : '');   // solo enlaces https (evita javascript:)
             return '<div class="border-t border-slate-100 pt-3 mt-3 first:border-0 first:mt-0 first:pt-0">' +
               '<p class="font-semibold text-slate-800">' + esc(f.titulo) + (f.anio ? ' <span class="text-slate-500 font-normal">· ' + f.anio + '</span>' : '') + '</p>' +
               (f.contenido ? parrafos(f.contenido) : '') +
