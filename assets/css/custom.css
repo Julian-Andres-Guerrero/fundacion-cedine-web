@@ -138,30 +138,54 @@ article:hover {
 @keyframes termo-brillo { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .termo-relleno { transition: none; } .termo-relleno::after { animation: none; } }
 
-/* ==================== PORTADA: PAISAJE ANDINO POR CAPAS ==================== */
-.heroandes { padding-bottom: clamp(190px, 30vh, 330px); background: #143A61; }
-.heroandes-escena { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.heroandes-escena .capa { position: absolute; inset: 0; will-change: transform; }
-.heroandes-cielo { position: absolute; inset: -10% 0 0; background:
-  radial-gradient(1200px 600px at 78% 18%, rgba(247, 150, 56, .28), transparent 60%),
-  linear-gradient(180deg, #102F50 0%, #143A61 35%, #1C4B7C 70%, #2B6296 100%); }
-.heroandes-sol { position: absolute; right: 12%; top: 14%; width: clamp(90px, 13vw, 190px); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #FFD6A8, #F79638 60%, #E07A1F); box-shadow: 0 0 80px 30px rgba(247, 150, 56, .35); }
-.heroandes-svg { top: auto !important; height: clamp(220px, 42vh, 460px); width: 100%; }
-.heroandes-escena svg.capa { inset: auto 0 0 0; }
-.nube { position: absolute; display: block; height: 34px; border-radius: 999px; background: rgba(255, 255, 255, .16); filter: blur(1px); animation: nube 60s linear infinite; }
-.nube::before, .nube::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
-.nube::before { width: 50%; height: 170%; left: 15%; bottom: 20%; } .nube::after { width: 38%; height: 140%; left: 50%; bottom: 25%; }
-.n1 { width: 220px; top: 20%; left: -15%; } .n2 { width: 160px; top: 33%; left: -30%; animation-duration: 85s; animation-delay: -30s; } .n3 { width: 260px; top: 10%; left: -40%; animation-duration: 110s; animation-delay: -70s; }
-@keyframes nube { to { transform: translateX(160vw); } }
-.flot { position: absolute; font-size: clamp(22px, 2.6vw, 38px); opacity: .85; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); animation: flotar 7s ease-in-out infinite; }
-.f1 { left: 58%; top: 22%; } .f2 { left: 88%; top: 48%; animation-delay: -2s; } .f3 { left: 6%; top: 64%; animation-delay: -4s; } .f4 { left: 46%; top: 12%; animation-delay: -1s; font-size: clamp(16px, 1.8vw, 26px); } .f5 { left: 72%; top: 66%; animation-delay: -5s; }
-@media (max-width: 767px) { .f1, .f4, .f5 { display: none; } .f2 { left: 82%; top: 16%; } .f3 { left: 8%; top: 74%; } }
-@keyframes flotar { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-16px) rotate(4deg); } }
-.heroandes .casitas { filter: drop-shadow(0 3px 2px rgba(0,0,0,.2)); }
-.heroandes-entrada .capa { animation: capa-entra 1.4s cubic-bezier(.2, .8, .2, 1) both; }
-.heroandes-entrada .capa:nth-child(n+4) { animation-delay: .15s; } .heroandes-entrada .capa:nth-child(n+6) { animation-delay: .3s; }
-@keyframes capa-entra { from { opacity: 0; translate: 0 60px; } to { opacity: 1; translate: 0 0; } }
+/* ==================== PORTADA: PALABRA GIGANTE ==================== */
+.cine { background: #0F2B48; }
+.cine-escena { height: 230vh; position: relative; }
+.cine-pin { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(1200px 760px at 50% 115%, #1C4B7C, #0F2B48 70%); }
+.cine-palabra { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; will-change: transform; pointer-events: none; padding-top: 70px; }
+.cine-palabra span { font: 700 clamp(86px, 21vw, 340px)/.9 'Fredoka', 'Baloo 2', sans-serif; letter-spacing: -.02em; white-space: nowrap; }
+.cine-palabra i { font-style: normal; display: inline-block; }
+.cine .k1, .cine .k4 { color: #FDFBF7; } .cine .k2, .cine .k5 { color: #F79638; } .cine .k3 { color: #91BE66; } .cine .k6 { color: #B5DA8F; }
+.cine-bajo { position: absolute; left: 0; right: 0; top: calc(50% + 35px + clamp(58px, 11vw, 175px)); text-align: center; z-index: 3;
+  font: 600 clamp(16px, 1.8vw, 22px) Inter, sans-serif; color: #CFE0F1; }
+.cine-flecha { display: inline-block; animation: cine-baja 1.6s ease-in-out infinite; }
+@keyframes cine-baja { 50% { transform: translateY(6px); } }
+.cine-revela { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 110px 0 30px; opacity: 0; pointer-events: none; }
+.cine-revela.activa { pointer-events: auto; }
+.cine-chispas i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #FDBA74; opacity: .45; animation: cine-chispa 6s ease-in-out infinite; }
+@keyframes cine-chispa { 50% { transform: translateY(-24px); opacity: .12; } }
+@media (max-height: 700px) { .cine-revela img { width: 7rem; } .cine-revela h1 { font-size: 2rem; } }
+
+/* ==================== LO QUE HACEMOS: TARJETAS EN ABANICO ==================== */
+.abanico { background: linear-gradient(135deg, #1C4B7C 0%, #143A61 55%, #0F2B48 100%); }
+.abanico-escena { height: 190vh; position: relative; }
+.abanico-pin { position: sticky; top: 0; height: 100vh; min-height: 620px; display: flex; align-items: center; padding-top: 90px; overflow: hidden; }
+.abanico-mesa { position: relative; height: min(60vh, 500px); perspective: 1100px; }
+.abanico-pila { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.abanico-carta { position: absolute; left: 50%; top: 50%; width: min(290px, 64vw); height: 370px; margin: -185px 0 0 calc(min(290px, 64vw) / -2);
+  display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 26px; background: #fff; color: #1F2937; text-decoration: none;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); will-change: transform; transition: box-shadow .25s; }
+.abanico-carta:hover, .abanico-carta:focus-visible { box-shadow: 0 34px 70px -18px rgba(0, 0, 0, .6), 0 0 0 4px #F79638; outline: none; }
+.abanico-ilu { height: 140px; border-radius: 18px; display: grid; place-items: center; margin-bottom: 10px; }
+.abanico-ilu svg { width: 90px; height: 90px; }
+.abanico-carta strong { font: 700 22px/1.15 'Fredoka', sans-serif; color: #1C4B7C; }
+.abanico-carta span:not(.abanico-ilu) { font-size: 15px; color: #475569; }
+.abanico-carta em { margin-top: auto; font-style: normal; font-weight: 600; font-size: 13px; color: #B85400; }
+@media (max-width: 1023px) {
+  .abanico-escena { height: 170vh; }
+  .abanico-pin { align-items: flex-start; padding-top: 110px; }
+  .abanico-mesa { height: 300px; }
+  .abanico-carta { height: 270px; margin-top: -135px; padding: 16px; }
+  .abanico-ilu { height: 84px; } .abanico-ilu svg { width: 58px; height: 58px; }
+  .abanico-carta strong { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cine-escena, .abanico-escena { height: auto; }
+  .cine-pin, .abanico-pin { position: relative; height: auto; min-height: 100vh; }
+  .cine-palabra, .cine-bajo { display: none; }
+  .cine-revela { position: relative; opacity: 1; pointer-events: auto; min-height: 100vh; }
+}
 
 /* Contadores de impacto */
 .counter { font-variant-numeric: tabular-nums; }
@@ -183,6 +207,6 @@ article:hover {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  .heroandes-escena .capa, .parallax-bg, .parallax-layer { transform: none !important; }
+  .parallax-bg, .parallax-layer { transform: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }

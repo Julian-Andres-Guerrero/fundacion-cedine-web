@@ -78,84 +78,80 @@
   <!-- Tailwind CSS -->
 
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/custom.css?v=20261209" />
+  <link rel="stylesheet" href="assets/css/custom.css?v=20261209b" />
   <!-- Tailwind al final: sus utilidades prevalecen sobre Swiper/AOS/custom.css -->
-  <link rel="stylesheet" href="/assets/css/tailwind.css?v=4" />
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=5" />
 </head>
 <body class="bg-cedine-cream text-slate-800 antialiased overflow-x-hidden selection:bg-cedine-orange selection:text-white">
 
   <div id="global-header"></div>
 
-  <!-- ==================== HERO SECTION PARALLAX ==================== -->
-  <section class="heroandes relative min-h-screen flex items-center justify-center overflow-hidden pt-36 sm:pt-40" aria-label="Presentación">
-    <!-- Paisaje andino por capas (parallax con scroll y mouse). Ilustración: sin fotos de niños. -->
-    <div class="heroandes-escena" aria-hidden="true">
-      <div class="capa" data-prof="0.05"><div class="heroandes-cielo"></div></div>
-      <div class="capa" data-prof="0.12"><div class="heroandes-sol"></div></div>
-      <div class="capa heroandes-nubes" data-prof="0.18">
-        <span class="nube n1"></span><span class="nube n2"></span><span class="nube n3"></span>
-      </div>
-      <svg class="capa heroandes-svg" data-prof="0.22" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice"><path fill="#2B5F91" d="M0 400V210l90-60 80 40 120-110 110 90 90-40 150 120 110-80 130 70 140-130 140 110 100-40 180 90v140z"/></svg>
-      <svg class="capa heroandes-svg" data-prof="0.32" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice"><path fill="#3D6B1E" d="M0 400V260c120-70 220-90 340-40s200 40 300-20 230-70 360 0 250 50 440-30v230z"/></svg>
-      <svg class="capa heroandes-svg" data-prof="0.45" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice">
-        <path fill="#5E9A35" d="M0 400V310c160-50 300-60 470-10s290 30 430-20 330-40 540 30v90z"/>
-        <g class="casitas"><path fill="#FDFBF7" d="M300 300h46v-30l-23-18-23 18zM1010 284h52v-32l-26-20-26 20z"/><path fill="#B85400" d="M296 272l27-22 27 22zM1006 254l30-24 30 24z"/><path fill="#143A61" d="M318 300v-14h10v14zM1031 284v-15h11v15z"/></g>
-      </svg>
-      <svg class="capa heroandes-svg" data-prof="0.6" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice">
-        <path fill="#91BE66" d="M0 400V350c200-40 380-40 600 0s420 30 560-10 220-20 280 0v60z"/>
-        <g fill="#3D6B1E"><circle cx="160" cy="342" r="16"/><rect x="157" y="350" width="6" height="18"/><circle cx="1290" cy="336" r="19"/><rect x="1287" y="346" width="6" height="20"/></g>
-      </svg>
-      <div class="capa heroandes-flotantes" data-prof="0.3" data-mouse="18">
-        <span class="flot f1">💛</span><span class="flot f2">📚</span><span class="flot f3">🐾</span><span class="flot f4">⭐</span><span class="flot f5">🎨</span>
-      </div>
-    </div>
-
-    <div class="relative z-10 max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-8 text-white">
-        <div data-aos="fade-down" class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs sm:text-sm font-medium mb-6">
-          <span class="w-2.5 h-2.5 rounded-full bg-cedine-orange animate-pulse"></span>
-          <span data-i18n="hero_badge">Bogotá, Colombia • Educación Especial, Inclusión y Terapia</span>
-        </div>
-
-        <h1 data-aos="fade-up" data-aos-delay="100" class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.12] tracking-tight mb-6" data-i18n="hero_title">
-          Cada niño avanza a su ritmo. Nosotros caminamos con él.
-        </h1>
-
-        <p data-aos="fade-up" data-aos-delay="200" class="text-lg sm:text-xl text-blue-50/95 max-w-2xl leading-relaxed mb-6" data-i18n="hero_desc">
-          Acompañamos el desarrollo pedagógico y terapéutico de niños y jóvenes con necesidades educativas y discapacidad en zonas vulnerables de Colombia.
-        </p>
-
-        <p data-aos="fade-up" data-aos-delay="250" class="font-playful font-bold text-2xl sm:text-3xl text-cedine-orange mb-8 tracking-wide" data-i18n="hero_motto">
-          “Cuestión de actitud”
-        </p>
-
-        <div data-aos="fade-up" data-aos-delay="300" class="flex flex-wrap items-center gap-4">
-          <a href="donar.html" class="bg-cedine-orange-dark hover:bg-[#9E4700] text-white font-display font-semibold text-base sm:text-lg px-8 py-4 rounded-full shadow-lg transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
-            <span data-i18n="hero_cta_primary">Quiero Apoyar</span>
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
-          </a>
-
-          <a href="galeria.html" class="bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/30 font-display font-medium text-base sm:text-lg px-8 py-4 rounded-full transition-all" data-i18n="hero_cta_secondary">
-            Ver Jornadas en Acción
-          </a>
-        </div>
-      </div>
-
-      <div data-aos="zoom-in" data-aos-delay="200" class="lg:col-span-4 flex justify-center">
-        <div class="bg-white rounded-3xl p-8 shadow-2xl border-4 border-cedine-green/30 max-w-xs w-full text-center">
-          <img src="assets/img/imagotipo-cedine.svg" alt="Imagotipo Oficial Fundación CEDINE" class="w-48 mx-auto mb-5" />
-          <div class="h-1 w-16 bg-cedine-orange rounded-full mx-auto mb-4"></div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-cedine-blue" data-i18n="hero_card_sub">
-            Centro de Diagnóstico de Necesidades Educativas
-          </p>
-          <p class="text-[11px] text-slate-500 mt-1">NIT 900.773.102-4 • Matrícula S00047132</p>
+  <!-- ==================== PORTADA: PALABRA GIGANTE (zoom a través de CEDINE) ==================== -->
+  <section class="cine" aria-label="Presentación">
+    <div class="cine-escena">
+      <div class="cine-pin">
+        <div class="cine-chispas" aria-hidden="true"></div>
+        <div class="cine-palabra" aria-hidden="true"><span><i class="k1">C</i><i class="k2">E</i><i class="k3">D</i><i class="k4">I</i><i class="k5">N</i><i class="k6">E</i></span></div>
+        <p class="cine-bajo" aria-hidden="true">Cuestión de actitud · Bogotá, Colombia <span class="cine-flecha">↓</span></p>
+        <div class="cine-revela">
+          <div class="max-w-3xl mx-auto px-6 text-center text-white">
+            <img src="assets/img/isotipo-cedine.svg" alt="" class="w-40 sm:w-48 mx-auto mb-4 drop-shadow-xl" />
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs sm:text-sm font-medium mb-5">
+              <span class="w-2.5 h-2.5 rounded-full bg-cedine-orange animate-pulse"></span>
+              <span data-i18n="hero_badge">Bogotá, Colombia • Educación Especial, Inclusión y Terapia</span>
+            </div>
+            <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.12] tracking-tight mb-5" data-i18n="hero_title">Cada niño avanza a su ritmo. Nosotros caminamos con él.</h1>
+            <p class="text-lg sm:text-xl text-blue-50/95 max-w-2xl mx-auto leading-relaxed mb-4" data-i18n="hero_desc">Acompañamos el desarrollo pedagógico y terapéutico de niños y jóvenes con necesidades educativas y discapacidad en zonas vulnerables de Colombia.</p>
+            <p class="font-playful font-bold text-2xl sm:text-3xl text-cedine-orange-light mb-7 tracking-wide" data-i18n="hero_motto">“Cuestión de actitud”</p>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <a href="donar.html" class="bg-cedine-orange-dark hover:bg-[#9E4700] text-white font-display font-semibold text-base sm:text-lg px-8 py-4 rounded-full shadow-lg transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                <span data-i18n="hero_cta_primary">Quiero Apoyar</span>
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+              </a>
+              <a href="galeria.html" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-display font-medium text-base sm:text-lg px-8 py-4 rounded-full transition-all" data-i18n="hero_cta_secondary">Ver Jornadas en Acción</a>
+            </div>
+            <p class="text-[11px] text-blue-100/80 mt-6">Fundación Centro de Diagnóstico de Necesidades Educativas · NIT 900.773.102-4 · Matrícula S00047132</p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
+
   <!-- Termómetro de la campaña activa (Panel → Donaciones → Campañas) -->
-  <section id="termometros" class="px-6 -mt-14 relative z-20" hidden aria-label="Campañas activas"></section>
+  <section id="termometros" class="px-6 py-10 bg-cedine-cream relative z-20" hidden aria-label="Campañas activas"></section>
+
+  <!-- ==================== LO QUE HACEMOS: TARJETAS EN ABANICO ==================== -->
+  <section class="abanico" aria-labelledby="abanico-titulo">
+    <div class="abanico-escena">
+      <div class="abanico-pin">
+        <div class="max-w-6xl mx-auto px-6 w-full grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          <div class="text-white">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-cedine-green/20 text-cedine-green-light text-xs sm:text-sm font-semibold mb-4">Lo que hacemos</span>
+            <h2 id="abanico-titulo" class="font-display font-bold text-3xl sm:text-5xl leading-tight mb-4">Tres caminos para que cada niño avance</h2>
+            <p class="text-blue-100 text-lg max-w-xl mb-6">Diagnóstico y educación especial, terapia asistida con perros y jornadas de inclusión con las familias en Bogotá y en las veredas de Colombia.</p>
+            <a href="nosotros.html" class="inline-flex items-center gap-2 border-2 border-white/80 text-white font-display font-semibold px-7 py-3.5 rounded-full hover:bg-white hover:text-cedine-blue transition">Conoce nuestra labor →</a>
+          </div>
+          <div class="abanico-mesa">
+            <div class="abanico-pila">
+              <a href="programas.html" class="abanico-carta" data-i="0">
+                <span class="abanico-ilu" style="background:#FDEBD8"><svg viewBox="0 0 96 96" aria-hidden="true"><g fill="#B85400"><ellipse cx="48" cy="62" rx="20" ry="17"/><ellipse cx="25" cy="40" rx="8" ry="10"/><ellipse cx="40" cy="27" rx="8" ry="10"/><ellipse cx="56" cy="27" rx="8" ry="10"/><ellipse cx="71" cy="40" rx="8" ry="10"/></g></svg></span>
+                <strong>Terapia asistida con perros</strong><span>Zooterapia que fortalece la confianza, la comunicación y el vínculo.</span><em>Terapias e inclusión →</em>
+              </a>
+              <a href="nosotros.html" class="abanico-carta" data-i="1">
+                <span class="abanico-ilu" style="background:#E6F1DA"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M14 26c12-6 24-6 34 2v48c-10-8-22-8-34-2z" fill="#91BE66"/><path d="M82 26c-12-6-24-6-34 2v48c10-8 22-8 34-2z" fill="#3D6B1E"/></svg></span>
+                <strong>Educación especial</strong><span>Diagnóstico y acompañamiento pedagógico al ritmo de cada niño.</span><em>Nuestra labor →</em>
+              </a>
+              <a href="galeria.html" class="abanico-carta" data-i="2">
+                <span class="abanico-ilu" style="background:#DCE8F4"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 80S14 60 14 36a16 16 0 0 1 34-6 16 16 0 0 1 34 6c0 24-34 44-34 44z" fill="#1C4B7C"/><path d="M36 44h24M48 32v24" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/></svg></span>
+                <strong>Inclusión y familias</strong><span>Jornadas en veredas y municipios: arte, aprendizaje y regalos.</span><em>Jornadas →</em>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ==================== ACCESOS RÁPIDOS ==================== -->
   <section class="py-20 px-6 bg-white">
@@ -262,7 +258,7 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script src="assets/js/i18n.js?v=20261209"></script>
   <script src="assets/js/main.js?v=20261209"></script>
-  <script src="assets/js/efectos.js?v=1"></script>
+  <script src="assets/js/efectos.js?v=2"></script>
   <script src="assets/js/campanas.js?v=1"></script>
 </body>
 </html>
