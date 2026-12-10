@@ -79,6 +79,17 @@ function traducirError(msg) {
   return msg;
 }
 
+// Si el usuario activó la verificación en dos pasos, su sesión debe ser aal2
+// (igual que exige mi_rol() en la base de datos). Evita que con solo la
+// contraseña se llame a esta API saltándose el código. ISO 27001 A.8.5.
+function exigirMfa(token, usuario) {
+  const tieneMfa = (usuario.factors || []).some((f) => f.status === 'verified');
+  if (!tieneMfa) return;
+  let aal = 'aal1';
+  try { aal = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal || 'aal1'; } catch (e) {}
+  if (aal !== 'aal2') { const e = new Error('Ingresa tu código de verificación en dos pasos para continuar.'); e.status = 401; throw e; }
+}
+
 // Verifica el token del usuario que llama y que sea administrador activo.
 async function exigirAdministrador(request, cfg) {
   const auth = request.headers.get('Authorization') || '';
@@ -90,6 +101,7 @@ async function exigirAdministrador(request, cfg) {
   });
   if (!r.ok) { const e = new Error('Tu sesión expiró. Vuelve a iniciar sesión.'); e.status = 401; throw e; }
   const usuario = await r.json();
+  exigirMfa(token, usuario);
 
   const perfiles = await supa(cfg, `/rest/v1/perfiles?id=eq.${encodeURIComponent(usuario.id)}&select=rol,activo,email`);
   const p = perfiles && perfiles[0];

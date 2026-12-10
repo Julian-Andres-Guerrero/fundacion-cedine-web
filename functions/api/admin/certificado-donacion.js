@@ -24,6 +24,17 @@ function hs(cfg, extra = {}) {
   return h;
 }
 
+// Si el usuario activó la verificación en dos pasos, su sesión debe ser aal2
+// (igual que exige mi_rol() en la base de datos). Evita que con solo la
+// contraseña se llame a esta API saltándose el código. ISO 27001 A.8.5.
+function exigirMfa(token, usuario) {
+  const tieneMfa = (usuario.factors || []).some((f) => f.status === 'verified');
+  if (!tieneMfa) return;
+  let aal = 'aal1';
+  try { aal = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal || 'aal1'; } catch (e) {}
+  if (aal !== 'aal2') { const e = new Error('Ingresa tu código de verificación en dos pasos para continuar.'); e.status = 401; throw e; }
+}
+
 async function exigirAdministrador(request, cfg) {
   const auth = request.headers.get('Authorization') || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
@@ -31,6 +42,7 @@ async function exigirAdministrador(request, cfg) {
   const r = await fetch(cfg.url + '/auth/v1/user', { headers: { apikey: cfg.publica, Authorization: 'Bearer ' + token } });
   if (!r.ok) { const e = new Error('Tu sesión expiró. Vuelve a iniciar sesión.'); e.status = 401; throw e; }
   const u = await r.json();
+  exigirMfa(token, u);
   const p = await (await fetch(`${cfg.url}/rest/v1/perfiles?id=eq.${encodeURIComponent(u.id)}&select=rol,activo,email`, { headers: hs(cfg) })).json();
   if (!p[0] || !p[0].activo || p[0].rol !== 'administrador') { const e = new Error('Solo un administrador puede enviar certificados.'); e.status = 403; throw e; }
   return { id: u.id, email: p[0].email || u.email };
