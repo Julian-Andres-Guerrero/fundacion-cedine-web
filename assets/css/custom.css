@@ -140,10 +140,12 @@ article:hover {
 
 /* ==================== PORTADA: PALABRA GIGANTE ==================== */
 .cine { background: #0F2B48; }
-.cine-escena { height: 230vh; position: relative; }
-.cine-pin { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; isolation: isolate;
+.cine-escena { height: 175vh; height: 175svh; position: relative; }
+/* overflow-x: clip no crea contenedor de scroll (hidden sí, y rompe el sticky en iOS/Android) */
+html body.overflow-x-hidden { overflow-x: clip; }
+.cine-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate;
   background: radial-gradient(1200px 760px at 50% 115%, #1C4B7C, #0F2B48 70%); }
-.cine-palabra { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; will-change: transform; pointer-events: none; padding-top: 70px; }
+.cine-palabra { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; padding-top: 70px; backface-visibility: hidden; }
 .cine-palabra span { font: 700 clamp(86px, 21vw, 340px)/.9 'Fredoka', 'Baloo 2', sans-serif; letter-spacing: -.02em; white-space: nowrap; }
 .cine-palabra i { font-style: normal; display: inline-block; }
 .cine .k1, .cine .k4 { color: #FDFBF7; } .cine .k2, .cine .k5 { color: #F79638; } .cine .k3 { color: #91BE66; } .cine .k6 { color: #B5DA8F; }
@@ -159,8 +161,8 @@ article:hover {
 
 /* ==================== LO QUE HACEMOS: TARJETAS EN ABANICO ==================== */
 .abanico { background: linear-gradient(135deg, #1C4B7C 0%, #143A61 55%, #0F2B48 100%); }
-.abanico-escena { height: 190vh; position: relative; }
-.abanico-pin { position: sticky; top: 0; height: 100vh; min-height: 620px; display: flex; align-items: center; padding-top: 90px; overflow: hidden; }
+.abanico-escena { height: 190vh; height: 190svh; position: relative; }
+.abanico-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 620px; display: flex; align-items: center; padding-top: 90px; overflow: hidden; }
 .abanico-mesa { position: relative; height: min(60vh, 500px); perspective: 1100px; }
 .abanico-pila { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 .abanico-carta { position: absolute; left: 50%; top: 50%; width: min(290px, 64vw); height: 370px; margin: -185px 0 0 calc(min(290px, 64vw) / -2);

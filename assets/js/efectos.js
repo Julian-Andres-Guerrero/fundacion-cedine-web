@@ -36,21 +36,29 @@
 
   var pal = cine && cine.querySelector('.cine-palabra');
   var bajo = cine && cine.querySelector('.cine-bajo');
+  var origenListo = false;
+  function calcularOrigen() {   // el zoom entra por el espacio entre la D y la I
+    var prev = pal.style.transform; pal.style.transform = 'none';
+    var d = pal.querySelector('.k3').getBoundingClientRect(), ii = pal.querySelector('.k4').getBoundingClientRect(), pr = pal.getBoundingClientRect();
+    pal.style.transformOrigin = ((d.right + ii.left) / 2 - pr.left).toFixed(1) + 'px ' + (d.top + d.height * 0.55 - pr.top).toFixed(1) + 'px';
+    pal.style.transform = prev; origenListo = true;
+  }
+  var ZMAX = 7;   // zoom limitado: más allá el navegador re-rasteriza letras de miles de px y se congela
   function pintarCine() {
+    var r = cine.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (!origenListo) calcularOrigen();
     var p = progreso(cine);
-    if (p >= 1 && cine.getBoundingClientRect().bottom < 0) return;
-    var z = 1 + Math.pow(suave(p, 0.02, 0.62), 2.4) * 26;
-    if (z < 1.01) {   // el zoom entra por el espacio entre la D y la I
-      var d = pal.querySelector('.k3').getBoundingClientRect(), ii = pal.querySelector('.k4').getBoundingClientRect(), pr = pal.getBoundingClientRect();
-      pal.style.transformOrigin = ((d.right + ii.left) / 2 - pr.left).toFixed(1) + 'px ' + (d.top + d.height * 0.55 - pr.top).toFixed(1) + 'px';
-    }
+    var z = 1 + Math.pow(suave(p, 0.03, 0.5), 2) * (ZMAX - 1);
+    var op = 1 - suave(p, 0.22, 0.48);
+    pal.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
     pal.style.transform = 'translate3d(' + (raton.tx * -14).toFixed(1) + 'px,' + (raton.ty * -10).toFixed(1) + 'px,0) scale(' + z.toFixed(3) + ')';
-    pal.style.opacity = (1 - suave(p, 0.42, 0.62)).toFixed(3);
-    bajo.style.opacity = (1 - suave(p, 0, 0.12)).toFixed(3);
-    var o = suave(p, 0.5, 0.78);
+    pal.style.opacity = op.toFixed(3);
+    bajo.style.opacity = (1 - suave(p, 0, 0.1)).toFixed(3);
+    var o = suave(p, 0.3, 0.58);
     revela.style.opacity = o.toFixed(3);
     revela.style.transform = 'translateY(' + ((1 - o) * 30).toFixed(1) + 'px)';
-    revela.classList.toggle('activa', o > 0.6);
+    revela.classList.toggle('activa', o > 0.5);
   }
 
   var cartas = aban ? Array.prototype.slice.call(aban.querySelectorAll('.abanico-carta')) : [];
@@ -80,7 +88,7 @@
   }
   function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
   window.addEventListener('scroll', pedir, { passive: true });
-  window.addEventListener('resize', pedir);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pedir);
+  window.addEventListener('resize', function () { origenListo = false; pedir(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { origenListo = false; pedir(); });
   pintar();
 })();
