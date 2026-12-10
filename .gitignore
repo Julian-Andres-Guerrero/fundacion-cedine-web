@@ -17,3 +17,10 @@ assets/img/*.pdf
 *.mp4
 assets/media/videos/
 assets/media/promo/
+
+# Archivos de desarrollo que no deben publicarse en la web
+package.json
+package-lock.json
+readme.md
+cookieStore.set(name
+request.cookies.set(name
