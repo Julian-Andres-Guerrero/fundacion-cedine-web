@@ -238,6 +238,6 @@
   if (window.CedineCookies || document.getElementById('cedine-cookies-js')) return;
   var s = document.createElement('script');
   s.id = 'cedine-cookies-js';
-  s.src = '/assets/js/cookies.js?v=20261209';
+  s.src = '/assets/js/cookies.js?v=20261209-ga';
   document.head.appendChild(s);
 })();

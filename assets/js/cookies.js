@@ -15,7 +15,7 @@
 
   var CONFIG = {
     // Si pones aquí el ID de medición de Analytics (G-...), se usa directo y se ignora etiquetaGoogle.
-    ga4Id: 'G-K0JZ9HKN6R',                    // <-- Analytics → Administrar → Flujos de datos → Web → ID de medición
+    ga4Id: 'G-HXD43LD6WB',                    // <-- Analytics → Administrar → Flujos de datos → Web → ID de medición (la etiqueta va en el <head> de cada página)
     etiquetaGoogle: 'GTM-NQVXZXPK', // contenedor de Google Tag Manager (solo se usa si ga4Id está vacío)
     googleAdsId: '',                // opcional, p. ej. 'AW-123456789' (conversiones de Ad Grants)
     clave: 'cedine_consent',
@@ -34,7 +34,8 @@
   function gtag() { window.dataLayer.push(arguments); }
   window.gtag = window.gtag || gtag;
 
-  gtag('consent', 'default', {
+  // Si la página ya fijó el consentimiento en el <head> (junto a la etiqueta de Google), no se repite
+  if (!window.cedineConsentHead) gtag('consent', 'default', {
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
@@ -72,6 +73,11 @@
   function cargarGoogle() {
     if (gaCargado || !gaConfigurado) return;
     gaCargado = true;
+    // La etiqueta G-HXD43LD6WB ya viene en el <head>: basta con actualizar el consentimiento
+    if (document.querySelector('script[src*="googletagmanager.com/gtag/js?id=' + CONFIG.ga4Id + '"]')) {
+      if (CONFIG.googleAdsId) gtag('config', CONFIG.googleAdsId);
+      return;
+    }
     var s = document.createElement('script');
     s.async = true;
     var etiqueta = usarGa4Directo ? CONFIG.ga4Id : CONFIG.etiquetaGoogle;
