@@ -76,6 +76,7 @@
           <div class="max-w-7xl mx-auto px-6 lg:px-10 h-10 flex items-center justify-between">
             <div class="flex items-center gap-6">
               <a href="tel:+576019087403" class="flex items-center gap-1.5 hover:text-white">${ico(I.phone, 'w-4 h-4 text-cedine-orange')} (601) 908 7403</a>
+              <a href="mailto:contacto@fundacioncedine.org" class="flex items-center gap-1.5 hover:text-white">${ico(I.mail, 'w-4 h-4 text-cedine-orange')} contacto@fundacioncedine.org</a>
               <a href="mailto:fundacedine@gmail.com" class="flex items-center gap-1.5 hover:text-white">${ico(I.mail, 'w-4 h-4 text-cedine-orange')} fundacedine@gmail.com</a>
             </div>
             <div class="flex items-center gap-2">
@@ -182,8 +183,8 @@
             <p class="text-blue-100 text-xs">NIT 900.773.102-4 • Cámara de Comercio de Bogotá (Matrícula S00047132)</p>
             <p class="text-blue-100 text-xs">Calle 11 A No. 35 23 • Bogotá D.C., Colombia</p>
             <p class="text-blue-100 text-xs">Tel: +57 (601) 908 7403 / +57 317 263 7946</p>
-            <p class="text-blue-100 text-xs">Correo: <a href="mailto:fundacedine@gmail.com" class="text-white underline underline-offset-2 hover:text-cedine-orange">fundacedine@gmail.com</a></p>
-            <p class="text-xs pt-2"><span class="text-cedine-green-light font-semibold">Donaciones:</span> <span class="text-blue-100">Bancolombia ahorros</span> <strong class="font-mono">589-000053-75</strong> <span class="text-blue-100">· Nequi/Daviplata</span> <strong class="font-mono">312 518 2773</strong> · <a href="/donar#reportar" class="text-white underline underline-offset-2 hover:text-cedine-orange">Certificado tributario (solo Bancolombia)</a></p>
+            <p class="text-blue-100 text-xs">Correo: <a href="mailto:contacto@fundacioncedine.org" class="text-white underline underline-offset-2 hover:text-cedine-orange">contacto@fundacioncedine.org</a> o <a href="mailto:fundacedine@gmail.com" class="text-white underline underline-offset-2 hover:text-cedine-orange">fundacedine@gmail.com</a></p>
+            <p class="text-xs pt-2"><span class="text-cedine-green-light font-semibold">Donaciones:</span> <span class="text-blue-100">Llave Bre-B</span> <strong class="font-mono">@cedine</strong> <span class="text-blue-100">· Bancolombia ahorros</span> <strong class="font-mono">589-000053-75</strong> <span class="text-blue-100">· Nequi/Daviplata</span> <strong class="font-mono">312 518 2773</strong> · <a href="/donar#reportar" class="text-white underline underline-offset-2 hover:text-cedine-orange">Certificado tributario (Bre-B y Bancolombia)</a></p>
           </div>
 
           <nav aria-label="Enlaces del pie de página" class="flex flex-wrap gap-6 text-sm text-blue-100">

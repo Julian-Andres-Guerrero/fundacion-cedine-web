@@ -12,7 +12,7 @@
   var sb = A.sb, esc = A.esc, $ = A.$, $$ = A.$$;
   var esAdmin = function () { return A.S.perfil && A.S.perfil.rol === 'administrador'; };
 
-  var MEDIOS = { transferencia: 'Transferencia bancaria', consignacion: 'Consignación bancaria', nequi: 'Nequi', daviplata: 'Daviplata', pse: 'PSE',
+  var MEDIOS = { breb: 'Bre-B (llave @cedine)', transferencia: 'Transferencia bancaria', consignacion: 'Consignación bancaria', nequi: 'Nequi', daviplata: 'Daviplata', pse: 'PSE',
     cheque: 'Cheque', efectivo: 'Efectivo', especie: 'Entrega de bienes en especie', otro: 'Otro' };
   var DOCS = { CC: 'C.C.', CE: 'C.E.', NIT: 'NIT', PAS: 'Pasaporte', PPT: 'PPT' };
   var ESTADOS = { pendiente: ['Por verificar', 'chip-naranja'], aprobada: ['Certificada', 'chip-verde'], rechazada: ['Rechazada', 'chip-gris'], anulada: ['Anulada', 'chip-rojo'] };
@@ -100,7 +100,7 @@
       b.parrafo(['Que la fundación recibió la siguiente donación:'], { despues: 2 });
       var clase = x.clase_bien === 'especie' ? 'Bienes en especie: ' + (x.descripcion_especie || '') : 'Dinero';
       var forma = MEDIOS[x.medio] || x.medio;
-      if (x.medio === 'transferencia' || x.medio === 'consignacion' || x.medio === 'pse') forma += ' a la cuenta de ' + (cfg.tipo_cuenta || 'ahorros').toLowerCase() + ' ' + (cfg.banco || 'Bancolombia') + ' No. ' + (cfg.numero_cuenta || '') + ' a nombre de la fundación';
+      if (x.medio === 'breb' || x.medio === 'transferencia' || x.medio === 'consignacion' || x.medio === 'pse') forma += ' a la cuenta de ' + (cfg.tipo_cuenta || 'ahorros').toLowerCase() + ' ' + (cfg.banco || 'Bancolombia') + ' No. ' + (cfg.numero_cuenta || '') + ' a nombre de la fundación';
       if (x.referencia) forma += ' (comprobante ' + x.referencia + ')';
       b.tabla(['Concepto', 'Detalle'], [
         ['Donante', x.nombre],
@@ -125,7 +125,7 @@
         { nombre: String(cfg.rep_legal_nombre || '').toUpperCase(), documento: 'C.C. ' + cfg.rep_legal_documento, cargo: 'Representante Legal', imagen: firmas[0] },
         { nombre: String(cfg.contador_nombre || '').toUpperCase(), documento: 'C.C. ' + (cfg.contador_documento || '') + ' · T.P. ' + cfg.contador_tp, cargo: 'Contador Público', imagen: firmas[1] }
       ]);
-      b.parrafo([{ t: 'Código de verificación: ' + x.cert_codigo, b: true }, ' · Radicado ' + x.radicado + ' · Documento firmado electrónicamente (Ley 527 de 1999). Para confirmar su autenticidad escriba a fundacedine@gmail.com o al WhatsApp +57 317 263 7946.'], { pt: 8.5, justificar: false });
+      b.parrafo([{ t: 'Código de verificación: ' + x.cert_codigo, b: true }, ' · Radicado ' + x.radicado + ' · Documento firmado electrónicamente (Ley 527 de 1999). Para confirmar su autenticidad escriba a contacto@fundacioncedine.org o al WhatsApp +57 317 263 7946.'], { pt: 8.5, justificar: false });
     }, d);
     return res.blob;
   }

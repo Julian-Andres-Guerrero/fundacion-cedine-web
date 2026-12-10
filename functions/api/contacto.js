@@ -6,8 +6,8 @@
  * Opcionales:
  *   TURNSTILE_SECRET   → activa la verificación anti-robots de Cloudflare Turnstile
  *   RESEND_API_KEY     → envía un aviso por correo por cada mensaje nuevo (resend.com)
- *   AVISO_CORREO       → a quién llega el aviso (p. ej. administracion@fundacioncedine.org)
- *   AVISO_REMITENTE    → remitente verificado en Resend (p. ej. "Web CEDINE <avisos@fundacioncedine.org>")
+ *   AVISO_CORREO       → a quién llega el aviso (p. ej. contacto@fundacioncedine.org)
+ *   AVISO_REMITENTE    → remitente verificado en Resend (p. ej. "Web CEDINE <contacto@fundacioncedine.org>")
  * Protección: origen del sitio, campo trampa, tiempo mínimo de llenado,
  * límite de 3 envíos por visitante cada 10 minutos, validación de datos y
  * autorización de tratamiento de datos (Ley 1581 de 2012).
@@ -112,13 +112,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const fila = (await ins.json())[0] || {};
 
   // Aviso por correo al equipo (no retrasa la respuesta al visitante)
-  if (env.RESEND_API_KEY && env.AVISO_CORREO) {
+  const avisoA = env.AVISO_CORREO || 'contacto@fundacioncedine.org';
+  if (env.RESEND_API_KEY) {
     const aviso = fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: env.AVISO_REMITENTE || 'Web CEDINE <avisos@fundacioncedine.org>',
-        to: env.AVISO_CORREO.split(',').map((x) => x.trim()),
+        from: env.AVISO_REMITENTE || 'Web CEDINE <contacto@fundacioncedine.org>',
+        to: avisoA.split(',').map((x) => x.trim()),
         reply_to: d.correo,
         subject: `Nuevo mensaje ${fila.radicado || ''} · ${d.tipo_apoyo} · ${d.nombre}`,
         text: [`Radicado: ${fila.radicado || ''}`, `Tipo: ${d.tipo_apoyo}`, `Nombre: ${d.nombre}`, `Organización: ${d.organizacion || '—'}`,

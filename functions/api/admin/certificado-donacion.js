@@ -72,9 +72,9 @@ export async function onRequestPost({ request, env }) {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: env.AVISO_REMITENTE || 'Fundación CEDINE <avisos@fundacioncedine.org>',
+        from: env.AVISO_REMITENTE || 'Fundación CEDINE <contacto@fundacioncedine.org>',
         to: [d.email],
-        reply_to: (env.AVISO_CORREO || 'fundacedine@gmail.com').split(',')[0].trim(),
+        reply_to: (env.AVISO_CORREO || 'contacto@fundacioncedine.org').split(',')[0].trim(),
         subject: `Certificado de donación ${d.cert_consecutivo} · Fundación CEDINE`,
         text: [`Hola ${d.nombre}:`, '',
           `Adjuntamos el certificado de donación ${d.cert_consecutivo} por ${pesos(d.valor_recibido)}, válido para el descuento tributario del artículo 257 del Estatuto Tributario.`,

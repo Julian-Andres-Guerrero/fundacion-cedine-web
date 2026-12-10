@@ -14,14 +14,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Donar y Contáctenos | Fundación CEDINE • Bogotá, Colombia</title>
-  <meta name="description" content="Apoya a la Fundación CEDINE en Bogotá (NIT 900.773.102-4) por Nequi, Daviplata o Bancolombia. Las consignaciones a Bancolombia reciben certificado tributario." />
+  <meta name="description" content="Dona a la Fundación CEDINE en Bogotá (NIT 900.773.102-4) por Bre-B con la llave @cedine desde cualquier banco o a Bancolombia, con certificado tributario." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://fundacioncedine.org/donar" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CO" />
   <meta property="og:url" content="https://fundacioncedine.org/donar" />
   <meta property="og:title" content="Donar y Contáctenos | Fundación CEDINE • Bogotá, Colombia" />
-  <meta property="og:description" content="Apoya a la Fundación CEDINE en Bogotá (NIT 900.773.102-4) por Nequi, Daviplata o Bancolombia. Las consignaciones a Bancolombia reciben certificado tributario." />
+  <meta property="og:description" content="Dona a la Fundación CEDINE en Bogotá (NIT 900.773.102-4) por Bre-B con la llave @cedine desde cualquier banco o a Bancolombia, con certificado tributario." />
   <link rel="icon" type="image/svg+xml" href="assets/img/isotipo-cedine.svg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,7 +30,7 @@
 
 
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/custom.css?v=20261209c" />
+  <link rel="stylesheet" href="assets/css/custom.css?v=20261210" />
   <!-- Tailwind al final: sus utilidades prevalecen sobre Swiper/AOS/custom.css -->
   <link rel="stylesheet" href="/assets/css/tailwind.css?v=5" />
 </head>
@@ -112,7 +112,7 @@
             </li>
             <li>
               <strong>Correo:</strong>
-              <a href="mailto:fundacedine@gmail.com" class="text-cedine-blue font-semibold underline hover:text-cedine-orange">fundacedine@gmail.com</a>
+              <a href="mailto:contacto@fundacioncedine.org" class="text-cedine-blue font-semibold underline hover:text-cedine-orange">contacto@fundacioncedine.org</a> o <a href="mailto:fundacedine@gmail.com" class="text-cedine-blue font-semibold underline hover:text-cedine-orange">fundacedine@gmail.com</a>
             </li>
           </ul>
         </div>
@@ -125,10 +125,29 @@
           <p class="text-blue-200 text-xs mb-6">Transferencia directa a nombre de Fundación CEDINE</p>
 
           <div class="space-y-4 text-sm">
+            <!-- Canal 0: Bre-B · llave @cedine (cualquier banco o billetera; llega a la cuenta de la fundación) -->
+            <div class="breb bg-white text-cedine-blue-dark rounded-2xl p-4 border-2 border-cedine-green shadow-lg">
+              <span class="breb-etq">Bre-B · Desde cualquier banco o billetera · ✅ Con certificado tributario</span>
+              <div class="flex items-center justify-between gap-2 mt-2">
+                <div><span class="text-xs text-slate-500 block">Llave</span><strong class="font-mono text-2xl tracking-wide">@cedine</strong></div>
+                <button type="button" onclick="copyText('@cedine', this)" class="px-3.5 py-1.5 rounded-lg bg-cedine-orange-dark text-white text-xs font-display font-semibold hover:brightness-110 transition">Copiar llave</button>
+              </div>
+              <img src="/assets/img/qr-breb-cedine.png" alt="Código QR Bre-B de la Fundación CEDINE (llave @cedine)" width="492" height="492" loading="lazy" class="breb-qr hidden md:block mt-3 mx-auto w-full">
+              <details class="md:hidden mt-3 text-xs">
+                <summary class="cursor-pointer underline underline-offset-2 text-slate-600">Ver código QR (para escanearlo desde otro celular)</summary>
+                <img src="/assets/img/qr-breb-cedine.png" alt="Código QR Bre-B de la Fundación CEDINE (llave @cedine)" width="492" height="492" loading="lazy" class="breb-qr mt-2 mx-auto w-full">
+              </details>
+              <ol class="breb-pasos list-decimal space-y-1 mt-3 text-xs text-slate-600">
+                <li><span class="solo-movil">Abre la app de tu banco (Bancolombia, Nequi, Daviplata, Davivienda u otro), entra a <strong>Bre-B / Enviar con llave</strong> y pega <strong>@cedine</strong>.</span><span class="solo-pc">Escanea el código con la app de tu banco o envía a la llave <strong>@cedine</strong> desde Bre-B.</span></li>
+                <li>Antes de confirmar, revisa que el destinatario diga <strong>Fundacion Centro D…</strong> (CEDINE). Si aparece otro nombre, no envíes y escríbenos.</li>
+                <li>Guarda el comprobante y <a href="#reportar" class="underline font-semibold text-cedine-blue">repórtalo abajo</a> para recibir tu certificado.</li>
+              </ol>
+            </div>
+
             <!-- Canal 1: Nequi / Daviplata -->
             <div class="bg-white/10 rounded-2xl p-4 border border-white/15 flex items-center justify-between gap-2">
               <div>
-                <span class="text-xs text-cedine-orange-light font-bold uppercase block">Nequi / Daviplata Oficial:</span><span class="text-[11px] text-blue-100 block">Aporte rápido · sin certificado tributario</span>
+                <span class="text-xs text-cedine-orange-light font-bold uppercase block">Nequi / Daviplata al número:</span><span class="text-[11px] text-blue-100 block">Aporte rápido · sin certificado tributario (para certificado usa la llave @cedine)</span>
                 <strong class="font-mono text-lg">312 518 2773</strong>
               </div>
               <button onclick="copyText('3125182773', this)" class="px-3.5 py-1.5 rounded-lg bg-cedine-orange-dark text-white text-xs font-display font-semibold hover:brightness-110 transition">
@@ -149,7 +168,7 @@
             <!-- Paso de Confirmación -->
             <div class="bg-white/5 rounded-2xl p-4 border border-white/10 text-xs text-blue-100 leading-relaxed">
               <strong class="text-white block mb-1">¿Necesitas Certificado de Donación (RTE)?</strong>
-              Solo para donaciones a la cuenta Bancolombia: después de transferir, reporta tu aporte en el formulario de abajo. Lo verificamos con el banco y te enviamos el certificado a tu correo.
+              Para donaciones por Bre-B (llave @cedine) o a la cuenta Bancolombia: después de transferir, reporta tu aporte en el formulario de abajo. Lo verificamos con el banco y te enviamos el certificado a tu correo.
             </div>
           </div>
 
@@ -170,7 +189,7 @@
       <div class="text-center max-w-2xl mx-auto mb-10">
         <span class="text-xs font-display font-bold uppercase tracking-wider text-cedine-green-dark">Certificado de donación</span>
         <h2 class="font-display font-bold text-3xl sm:text-4xl text-cedine-blue mt-1">Reporta tu donación y recibe tu certificado</h2>
-        <p class="inline-block mt-4 bg-amber-50 border border-amber-300 text-amber-900 text-sm font-semibold rounded-2xl px-4 py-2">🏦 El certificado tributario se expide <strong>solo para donaciones a la cuenta de ahorros Bancolombia 589-000053-75</strong> (o en especie). Los aportes por Nequi o Daviplata no reciben certificado.</p>
+        <p class="inline-block mt-4 bg-amber-50 border border-amber-300 text-amber-900 text-sm font-semibold rounded-2xl px-4 py-2">🏦 El certificado tributario se expide para donaciones que llegan a la cuenta de la fundación: <strong>Bre-B a la llave @cedine</strong> (desde cualquier banco o billetera) o <strong>cuenta de ahorros Bancolombia 589-000053-75</strong>, y en especie. Los envíos al número Nequi/Daviplata 312 518 2773 no reciben certificado.</p>
         <p class="text-slate-600 mt-3">Fundación CEDINE pertenece al Régimen Tributario Especial. Con el certificado puedes tomar el <strong>descuento del 25 % del valor donado</strong> en tu declaración de renta (art. 257 del Estatuto Tributario), sujeto a los límites de ley. Consulta con tu contador.</p>
       </div>
 
@@ -217,7 +236,7 @@
             <div class="sm:col-span-2"><label class="campo-etq" for="d-fecha">Fecha de la donación <span class="text-red-700" aria-hidden="true">*</span></label>
               <input id="d-fecha" name="fecha" class="campo" type="date" required></div>
             <div class="sm:col-span-2"><label class="campo-etq" for="d-medio">¿Cómo donaste? <span class="text-red-700" aria-hidden="true">*</span></label>
-              <select id="d-medio" name="medio" class="campo" required><option value="transferencia">Transferencia a Bancolombia</option><option value="consignacion">Consignación en Bancolombia</option><option value="especie">Entrega de bienes (especie)</option></select></div>
+              <select id="d-medio" name="medio" class="campo" required><option value="breb">Bre-B a la llave @cedine</option><option value="transferencia">Transferencia a Bancolombia</option><option value="consignacion">Consignación en Bancolombia</option><option value="especie">Entrega de bienes (especie)</option></select></div>
             <div id="d-especie-caja" class="sm:col-span-6" hidden><label class="campo-etq" for="d-especie">Describe los bienes donados <span class="text-red-700" aria-hidden="true">*</span></label>
               <textarea id="d-especie" name="descripcion_especie" class="campo" rows="2" maxlength="500" placeholder="Ej.: 30 kits escolares (cuaderno, colores, lápices)"></textarea></div>
             <div class="sm:col-span-3"><label class="campo-etq" for="d-ref">N.º de comprobante o referencia</label>
@@ -253,7 +272,7 @@
 
   <div id="global-footer"></div>
 
-  <script src="assets/js/layout.js?v=20261209"></script>
+  <script src="assets/js/layout.js?v=20261210b"></script>
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script src="assets/js/i18n.js?v=20261209"></script>
   <script src="assets/js/main.js?v=20261209"></script>

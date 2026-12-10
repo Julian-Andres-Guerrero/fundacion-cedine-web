@@ -29,7 +29,7 @@
               '<p class="font-semibold text-slate-800">' + esc(f.titulo) + (f.anio ? ' <span class="text-slate-500 font-normal">· ' + f.anio + '</span>' : '') + '</p>' +
               (f.contenido ? parrafos(f.contenido) : '') +
               (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-1 text-cedine-orange-dark font-semibold underline">📄 Ver documento</a>' : '') + '</div>';
-          }).join('') : '<p class="text-slate-500">Información en proceso de publicación. Puedes solicitarla a fundacedine@gmail.com.</p>') + '</div></details>';
+          }).join('') : '<p class="text-slate-500">Información en proceso de publicación. Puedes solicitarla a contacto@fundacioncedine.org o fundacedine@gmail.com.</p>') + '</div></details>';
       }).join('');
     } catch (e) {
       lista.innerHTML = '<p class="text-slate-600">No pudimos cargar la información. Intenta de nuevo más tarde.</p>';

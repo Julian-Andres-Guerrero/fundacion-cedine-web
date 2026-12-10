@@ -8,7 +8,7 @@
 
   var FUNDACION = 'FUNDACIÓN CEDINE — Centro de Diagnóstico de Necesidades Educativas, NIT 900.773.102-4';
   var DIRECCION = 'Calle 11 A No. 35-23, barrio Pensilvania, Bogotá D.C.';
-  var CORREOS = 'fundacedine@gmail.com'; // administracion@fundacioncedine.org en mantenimiento (dic-2026)
+  var CORREOS = 'contacto@fundacioncedine.org · fundacedine@gmail.com';
   var REP_LEGAL = 'Wilian Alfonso Pardo Martinez';
   var hoy = function () { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 
@@ -141,7 +141,7 @@
             { id: 'admins', etiqueta: 'Administradores', ancho: 0.26 }, { id: 'estado', etiqueta: 'Estado', ancho: 0.18 }],
           defecto: [
             { canal: 'Dominio y sitio web', cuenta: 'fundacioncedine.org', admins: '', estado: 'Activo' },
-            { canal: 'Correo institucional', cuenta: 'administracion@fundacioncedine.org', admins: '', estado: 'Activo' },
+            { canal: 'Correo institucional', cuenta: 'contacto@fundacioncedine.org (Google Workspace)', admins: '', estado: 'Activo' },
             { canal: 'Facebook', cuenta: '', admins: '', estado: '' },
             { canal: 'Instagram', cuenta: '', admins: '', estado: '' },
             { canal: 'YouTube / TikTok', cuenta: '', admins: '', estado: '' }

@@ -11,7 +11,7 @@
  */
 
 // Solo se certifican donaciones a la cuenta Bancolombia de la fundación (o en especie)
-const MEDIOS = ['transferencia', 'consignacion', 'especie'];
+const MEDIOS = ['breb', 'transferencia', 'consignacion', 'especie'];
 const DOCS = ['CC', 'CE', 'NIT', 'PAS', 'PPT'];
 const MAX_ARCHIVO = 5 * 1024 * 1024;
 
@@ -102,7 +102,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (d.clase_bien === 'especie' && !d.descripcion_especie) return json({ error: 'Describe los bienes donados.' }, 400);
   if (!(d.valor_reportado >= 1000) || d.valor_reportado > 10000000000) return json({ error: 'Escribe el valor donado en pesos.' }, 400);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha_donacion) || d.fecha_donacion > hoy || d.fecha_donacion < '2014-01-01') return json({ error: 'La fecha de la donación no es válida.' }, 400);
-  if (d.medio === 'nequi' || d.medio === 'daviplata') return json({ error: 'Las donaciones por Nequi o Daviplata no reciben certificado tributario. Solo se certifican las donaciones a la cuenta de ahorros Bancolombia 589-000053-75.' }, 400);
+  if (d.medio === 'nequi' || d.medio === 'daviplata') return json({ error: 'Las donaciones por Nequi o Daviplata no reciben certificado tributario. Se certifican las donaciones por Bre-B a la llave @cedine o a la cuenta de ahorros Bancolombia 589-000053-75.' }, 400);
   if (!MEDIOS.includes(d.medio)) return json({ error: 'Indica cómo hiciste la donación.' }, 400);
   if (d.clase_bien === 'dinero' && d.medio === 'especie') d.medio = 'transferencia';
   if (d.clase_bien === 'especie') d.medio = 'especie';
@@ -160,7 +160,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   // Correos (no retrasan la respuesta)
   if (env.RESEND_API_KEY) {
-    const de = env.AVISO_REMITENTE || 'Fundación CEDINE <avisos@fundacioncedine.org>';
+    const de = env.AVISO_REMITENTE || 'Fundación CEDINE <contacto@fundacioncedine.org>';
     const enviar = (cuerpo) => fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo)
     }).catch(() => {});
@@ -170,8 +170,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
         'Vamos a verificarla con nuestro extracto bancario y te enviaremos el certificado de donación a este correo.', '',
         'Si tienes preguntas, escríbenos por WhatsApp al +57 317 263 7946.', '', 'Fundación CEDINE · NIT 900.773.102-4 · Bogotá D.C.'].join('\n')
     })];
-    if (env.AVISO_CORREO) tareas.push(enviar({
-      from: de, to: env.AVISO_CORREO.split(',').map((x) => x.trim()), reply_to: d.email,
+    const avisoA = env.AVISO_CORREO || 'contacto@fundacioncedine.org';
+    tareas.push(enviar({
+      from: de, to: avisoA.split(',').map((x) => x.trim()), reply_to: d.email,
       subject: `Nueva donación por verificar ${radicado} · ${pesos(d.valor_reportado)} · ${d.nombre}`,
       text: [`Radicado: ${radicado}`, `Donante: ${d.nombre} (${d.tipo_documento} ${d.documento})`, `Valor reportado: ${pesos(d.valor_reportado)}`,
         `Fecha: ${d.fecha_donacion} · Medio: ${d.medio}${d.referencia ? ' · Ref. ' + d.referencia : ''}`, `Campaña: ${campana || '—'}`, '',

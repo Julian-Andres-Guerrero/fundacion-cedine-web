@@ -212,3 +212,10 @@ html body.overflow-x-hidden { overflow-x: clip; }
   .parallax-bg, .parallax-layer { transform: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
+
+/* Bre-B (donar.html) */
+.breb-etq { display:block; font-size:12px; font-weight:700; text-transform:uppercase; color:#047857; line-height:1.35; }
+.breb-qr { max-width: 250px; border-radius: 16px; box-shadow: 0 0 0 1px #e2e8f0; }
+.breb-pasos { padding-left: 1.1rem; }
+.solo-pc { display: none; }
+@media (min-width: 768px) { .solo-pc { display: inline; } .solo-movil { display: none; } }
