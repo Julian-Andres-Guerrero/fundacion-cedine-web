@@ -33,7 +33,7 @@ function direccion(d) {
 }
 
 /** Arma el mensaje MIME (RFC 5322) con texto UTF-8 y adjuntos en base64. */
-export function armarMime({ from, to, replyTo, subject, text, attachments = [] }) {
+export function armarMime({ from, to, replyTo, subject, text, html, attachments = [], cabeceras = {} }) {
   const cab = [
     'From: ' + direccion(from),
     'To: ' + to.join(', '),
@@ -41,9 +41,17 @@ export function armarMime({ from, to, replyTo, subject, text, attachments = [] }
     'Subject: ' + encabezado(sinSaltos(subject)),
     'Date: ' + new Date().toUTCString(),
     'Message-ID: <' + crypto.randomUUID() + '@fundacioncedine.org>',
+    ...Object.entries(cabeceras).map(([k, v]) => k.replace(/[^A-Za-z-]/g, '') + ': ' + sinSaltos(v)),
     'MIME-Version: 1.0'
   ];
-  const cuerpo = ['Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', lineas76(b64Texto(text))].join('\r\n');
+  const parteTexto = ['Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', lineas76(b64Texto(text))].join('\r\n');
+  let cuerpo = parteTexto;
+  if (html) {   // texto + HTML (el cliente de correo muestra el que soporte)
+    const alt = 'alt_' + crypto.randomUUID().replace(/-/g, '');
+    const parteHtml = ['Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', lineas76(b64Texto(html))].join('\r\n');
+    cuerpo = 'Content-Type: multipart/alternative; boundary="' + alt + '"\r\n\r\n' +
+      '--' + alt + '\r\n' + parteTexto + '\r\n--' + alt + '\r\n' + parteHtml + '\r\n--' + alt + '--\r\n';
+  }
   if (!attachments.length) return cab.join('\r\n') + '\r\n' + cuerpo;
   const lim = 'cedine_' + crypto.randomUUID().replace(/-/g, '');
   const partes = [cuerpo].concat(attachments.map((a) => {
@@ -112,7 +120,7 @@ export async function enviarCorreo(env, msg) {
   if (smtpListo(c)) {
     // Gmail solo permite enviar como la cuenta autenticada (o sus alias)
     const from = (c.remitente_nombre || 'Fundación CEDINE') + ' <' + c.usuario + '>';
-    const mime = armarMime({ from, to, replyTo, subject: msg.subject, text: msg.text, attachments: msg.attachments || [] });
+    const mime = armarMime({ from, to, replyTo, subject: msg.subject, text: msg.text, html: msg.html, attachments: msg.attachments || [], cabeceras: msg.cabeceras || {} });
     const clave = await descifrar(c.clave_cifrada, configSupabase(env).secreta);
     await enviarSmtp({ host: c.servidor || 'smtp.gmail.com', puerto: c.puerto || 465, usuario: c.usuario, clave, de: c.usuario, para: to, mime, conectar: msg.conectar });
     return { ok: true, via: 'smtp' };
@@ -120,7 +128,7 @@ export async function enviarCorreo(env, msg) {
 
   const from = env.AVISO_REMITENTE || REMITENTE;
   if (gmailListo(env)) {
-    const mime = armarMime({ from, to, replyTo, subject: msg.subject, text: msg.text, attachments: msg.attachments || [] });
+    const mime = armarMime({ from, to, replyTo, subject: msg.subject, text: msg.text, html: msg.html, attachments: msg.attachments || [], cabeceras: msg.cabeceras || {} });
     const token = await tokenGmail(env);
     // Carga «media»: admite mensajes de hasta 35 MB (certificados con adjunto)
     const r = await fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media', {
@@ -137,7 +145,7 @@ export async function enviarCorreo(env, msg) {
   if (env.RESEND_API_KEY) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to, ...(replyTo ? { reply_to: replyTo } : {}), subject: sinSaltos(msg.subject), text: msg.text,
+      body: JSON.stringify({ from, to, ...(replyTo ? { reply_to: replyTo } : {}), subject: sinSaltos(msg.subject), text: msg.text, ...(msg.html ? { html: msg.html } : {}),
         ...(msg.attachments && msg.attachments.length ? { attachments: msg.attachments.map((a) => ({ filename: a.filename, content: a.content })) } : {}) })
     });
     if (!r.ok) throw new Error('El servicio de correo rechazó el envío: ' + (await r.text().catch(() => '')).slice(0, 160));

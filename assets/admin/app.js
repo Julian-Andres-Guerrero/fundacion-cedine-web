@@ -1061,6 +1061,16 @@
   // MENSAJES (formulario Contáctenos / Quiero apoyar)
   // ===========================================================================
   var ESTADOS_MSG = { nuevo: ['Nuevo', 'chip-naranja'], en_gestion: ['En gestión', 'chip-azul'], cerrado: ['Cerrado', 'chip-verde'] };
+  // Plantillas de respuesta (se editan antes de enviar; lo que va entre [corchetes] se completa)
+  var PLANTILLAS_RESP = {
+    'Voluntariado': '¡Gracias por querer sumarte como voluntario(a) a la Fundación CEDINE! Personas como tú hacen posible que cada niño avance a su ritmo.\n\nNuestras próximas jornadas son [fecha y lugar]. Para inscribirte necesitamos confirmar tu disponibilidad y en qué te gustaría apoyar (actividades con los niños, logística, registro fotográfico u otra).\n\nResponde este correo o escríbenos por WhatsApp al 317 263 7946 y coordinamos.',
+    'Donación en especie': '¡Muchas gracias por querer donar a la Fundación CEDINE!\n\nPuedes entregar los elementos en nuestra sede (Calle 11 A No. 35-23, Bogotá) de [horario], o coordinamos la recogida. Por ahora necesitamos especialmente: [lista de necesidades].\n\nSi necesitas certificado de donación para tu declaración de renta, envíanos la relación de los bienes con su valor y te lo expedimos.',
+    'Donación en dinero': '¡Gracias por querer apoyar a la Fundación CEDINE!\n\nPuedes donar por Bre-B a la llave @cedine (desde cualquier banco o billetera) o a la cuenta de ahorros Bancolombia 589-000053-75, a nombre de la Fundación Centro de Diagnóstico de Necesidades Educativas, NIT 900.773.102-4.\n\nDespués de transferir, reporta tu donación en https://fundacioncedine.org/donar#reportar y te enviaremos el certificado tributario (descuento del 25 % del art. 257 del E.T.).',
+    'Alianza empresarial': 'Gracias por el interés de [empresa] en aliarse con la Fundación CEDINE.\n\nNos encantaría conversar sobre cómo trabajar juntos: patrocinio de jornadas, voluntariado corporativo o donaciones con certificado tributario. ¿Tienes disponibilidad para una reunión de 30 minutos el [fecha]?',
+    'Cursos y formación': 'Gracias por tu interés en nuestros cursos de formación para el trabajo.\n\nLa próxima cohorte de [curso] empieza el [fecha], con una intensidad de [horas]. Para inscribirte necesitamos tu nombre completo, número de documento y teléfono.',
+    'Validación de certificado': 'Gracias por escribirnos. Puedes verificar y descargar los certificados en https://fundacioncedine.org/nosotros con el número de documento o el código del certificado.\n\n[Resultado de la validación].',
+    'Otro': 'Gracias por escribirnos.\n\n[Tu respuesta]'
+  };
   var filtroMsg = { estado: 'abiertos', q: '' };
 
   async function actualizarBadgeMensajes() {
@@ -1107,6 +1117,7 @@
       var e = ESTADOS_MSG[m.estado] || ESTADOS_MSG.nuevo;
       return '<button class="tarjeta p-4 text-left hover:shadow-md transition w-full ' + (m.estado === 'nuevo' ? 'border-l-4 border-l-[#B85400]' : '') + '" data-msg="' + i + '">' +
         '<div class="flex flex-wrap items-center gap-2 mb-1"><span class="chip ' + e[1] + '">' + e[0] + '</span><span class="chip chip-gris">' + esc(m.tipo_apoyo) + '</span>' +
+        (m.respondido_en ? '<span class="chip chip-verde">↩ Respondido</span>' : '') +
         '<span class="font-mono text-xs text-slate-500">' + esc(m.radicado) + '</span><span class="text-xs text-slate-500 ml-auto">' + fechaHora(m.creado_en) + '</span></div>' +
         '<p class="font-semibold text-cedine-blue">' + esc(m.nombre) + (m.organizacion ? ' <span class="font-normal text-slate-500">· ' + esc(m.organizacion) + '</span>' : '') + '</p>' +
         '<p class="text-sm text-slate-600 line-clamp-2">' + esc(m.mensaje) + '</p></button>';
@@ -1123,12 +1134,57 @@
         ['Autorización de datos', m.acepta_politica ? 'Sí (' + (m.version_politica || 'POL-001') + ')' : 'No'], ['Atendido por', m.atendido_por ? quien(m.atendido_por) + ' · ' + fechaHora(m.actualizado_en) : '—']]
         .map(function (p) { return '<dt class="font-semibold text-cedine-blue">' + esc(p[0]) + '</dt><dd class="col-span-2 break-words">' + esc(p[1] || '—') + '</dd>'; }).join('') + '</dl>' +
       '<div class="bg-slate-50 rounded-xl p-4 text-sm whitespace-pre-wrap mb-4">' + esc(m.mensaje) + '</div>' +
-      '<div class="flex flex-wrap gap-2 mb-5"><a class="btn btn-primario btn-chico" href="mailto:' + esc(m.correo) + '?subject=' + encodeURIComponent('Fundación CEDINE · ' + m.radicado) + '">✉️ Responder por correo</a>' +
-      (tel.length >= 10 ? '<a class="btn btn-exito btn-chico" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + saludo + '">💬 WhatsApp</a>' : '') + '</div>' +
+      '<section class="border-t pt-4 mb-5"><h3 class="font-display font-bold text-cedine-blue mb-2">Respuestas</h3><div id="resp-hist" class="space-y-2 mb-3 text-sm"><p class="text-slate-500">Cargando…</p></div>' +
+      '<form id="f-resp" class="space-y-2" novalidate><div class="flex flex-col sm:flex-row gap-2"><select id="resp-plantilla" class="input sm:w-64" aria-label="Plantilla"><option value="">Plantilla…</option>' +
+      Object.keys(PLANTILLAS_RESP).map(function (k) { return '<option' + (k === m.tipo_apoyo ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' +
+      '<input id="resp-asunto" class="input flex-1" maxlength="150" aria-label="Asunto" value="' + esc('Re: Tu mensaje a la Fundación CEDINE (' + m.radicado + ')') + '"></div>' +
+      '<textarea id="resp-cuerpo" class="input" rows="8" maxlength="5000" aria-label="Respuesta"></textarea>' +
+      '<p class="text-xs text-slate-500">Se envía a <strong>' + esc(m.correo) + '</strong> desde la cuenta de Panel → Correo, con la firma de la fundación y tu mensaje original citado. Si la persona contesta, llega a la bandeja de contacto@.</p>' +
+      '<div class="flex flex-wrap gap-2 justify-end"><a class="btn btn-secundario btn-chico" href="mailto:' + esc(m.correo) + '?subject=' + encodeURIComponent('Fundación CEDINE · ' + m.radicado) + '">Abrir en mi correo</a>' +
+      (tel.length >= 10 ? '<a class="btn btn-exito btn-chico" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + saludo + '">💬 WhatsApp</a>' : '') +
+      '<button class="btn btn-primario" id="resp-enviar">✉️ Enviar respuesta</button></div></form></section>' +
       '<form id="f-msg" class="grid sm:grid-cols-3 gap-3 border-t pt-4"><div><label class="etiqueta" for="msg-estado">Estado</label><select id="msg-estado" class="input">' +
       Object.keys(ESTADOS_MSG).map(function (k) { return '<option value="' + k + '" ' + (k === m.estado ? 'selected' : '') + '>' + ESTADOS_MSG[k][0] + '</option>'; }).join('') + '</select></div>' +
       '<div class="sm:col-span-2"><label class="etiqueta" for="msg-notas">Notas internas</label><textarea id="msg-notas" class="input" rows="2" maxlength="2000">' + esc(m.notas || '') + '</textarea></div>' +
       '<div class="sm:col-span-3 flex justify-end"><button class="btn btn-primario">Guardar</button></div></form>', { ancho: true });
+    var primerNombre = String(m.nombre || '').split(' ')[0];
+    function aplicarPlantilla() {
+      var k = $('#resp-plantilla', md.el).value, t = PLANTILLAS_RESP[k];
+      $('#resp-cuerpo', md.el).value = 'Hola, ' + primerNombre + ':\n\n' + (t || '') + '\n\nUn abrazo,';
+    }
+    $('#resp-plantilla', md.el).addEventListener('change', function () {
+      if ($('#resp-cuerpo', md.el).value.trim().length > 40 && !window.confirm('¿Reemplazar el texto que escribiste por la plantilla?')) return;
+      aplicarPlantilla();
+    });
+    aplicarPlantilla();
+    async function historial() {
+      var cont = $('#resp-hist', md.el); if (!cont) return;
+      var r = await sb.from('contacto_respuestas').select('enviado_en,enviado_por_email,asunto,cuerpo').eq('contacto_id', m.id).order('enviado_en');
+      if (r.error) { cont.innerHTML = '<p class="text-amber-800">' + (/contacto_respuestas/.test(errorTexto(r.error)) ? 'Falta ejecutar 10-respuestas-contacto.sql en Supabase.' : esc(errorTexto(r.error))) + '</p>'; return; }
+      cont.innerHTML = r.data.length ? r.data.map(function (x) {
+        return '<details class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"><summary class="cursor-pointer"><span class="font-semibold text-emerald-900">↩ ' + esc(x.asunto) + '</span> <span class="text-xs text-slate-500">· ' + fechaHora(x.enviado_en) + ' · ' + esc(x.enviado_por_email || '') + '</span></summary>' +
+          '<div class="whitespace-pre-wrap mt-2 text-slate-700">' + esc(x.cuerpo) + '</div></details>';
+      }).join('') : '<p class="text-slate-500">Aún no se ha respondido desde el panel.</p>';
+    }
+    historial();
+    $('#f-resp', md.el).addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var btn = $('#resp-enviar', md.el), cuerpo = $('#resp-cuerpo', md.el).value.trim(), asunto = $('#resp-asunto', md.el).value.trim();
+      if (cuerpo.length < 20) return toast('Escribe la respuesta antes de enviarla.', 'error');
+      if (/\[[^\]]+\]/.test(cuerpo) && !window.confirm('La respuesta todavía tiene partes entre [corchetes] para completar. ¿Enviarla así?')) return;
+      ocupado(btn, true, 'Enviando...');
+      try {
+        var token = (await sb.auth.getSession()).data.session.access_token;
+        var r = await fetch('/api/admin/responder-mensaje', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ id: m.id, asunto: asunto, cuerpo: cuerpo }) });
+        var j = await r.json().catch(function () { return {}; });
+        if (!r.ok) throw new Error(j.error || ('El servidor respondió ' + r.status + '.'));
+        toast('Respuesta enviada a ' + j.para + '.', 'ok');
+        m.respondido_en = new Date().toISOString();
+        if (m.estado === 'nuevo') m.estado = 'en_gestion';
+        aplicarPlantilla(); historial(); listarMensajes(); actualizarBadgeMensajes();
+      } catch (err) { toast(err.message, 'error'); }
+      ocupado(btn, false);
+    });
     $('#f-msg', md.el).addEventListener('submit', async function (e) {
       e.preventDefault();
       var r = await sb.from('contactos').update({ estado: $('#msg-estado', md.el).value, notas: $('#msg-notas', md.el).value.trim() || null }).eq('id', m.id).select('id');
