@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+<!-- Consentimiento (Ley 1581 / Política de Cookies): Analytics no usa cookies hasta que el visitante acepta -->
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){var s=false,m=false;try{var d=JSON.parse(localStorage.getItem('cedine_consent')||'null');if(d&&d.v===1&&Date.now()-d.ts<180*864e5){s=!!d.estadisticas;m=!!d.marketing;}}catch(e){}gtag('consent','default',{analytics_storage:s?'granted':'denied',ad_storage:m?'granted':'denied',ad_user_data:m?'granted':'denied',ad_personalization:m?'granted':'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});gtag('set','ads_data_redaction',true);window.cedineConsentHead=true;})();</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HXD43LD6WB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HXD43LD6WB');
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis donaciones y certificados | Fundación CEDINE • Bogotá</title>
+  <meta name="description" content="Consulta tus donaciones a la Fundación CEDINE en Bogotá y descarga tus certificados de donación para la declaración de renta con un enlace seguro." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://fundacioncedine.org/mis-donaciones" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:url" content="https://fundacioncedine.org/mis-donaciones" />
+  <meta property="og:title" content="Mis donaciones y certificados | Fundación CEDINE • Bogotá" />
+  <meta property="og:description" content="Consulta tus donaciones a la Fundación CEDINE en Bogotá y descarga tus certificados de donación para la declaración de renta con un enlace seguro." />
+  <link rel="icon" type="image/svg+xml" href="assets/img/isotipo-cedine.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/custom.css?v=20261210" />
+  <!-- Tailwind al final: sus utilidades prevalecen sobre Swiper/AOS/custom.css -->
+  <link rel="stylesheet" href="/assets/css/tailwind.css?v=6" />
+</head>
+<body class="bg-cedine-cream text-slate-800 antialiased overflow-x-hidden selection:bg-cedine-orange-dark selection:text-white">
+
+  <div id="global-header"></div>
+
+  <main id="contenido">
+  <section class="relative pt-40 pb-20 px-6 bg-cedine-blue text-white overflow-hidden">
+    <div aria-hidden="true" class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-cedine-green/20 blur-3xl"></div>
+    <div class="relative max-w-3xl mx-auto text-center">
+      <span class="inline-block px-4 py-1.5 rounded-full bg-white/10 text-cedine-green-light font-display font-semibold text-xs uppercase tracking-wider mb-4">Donantes</span>
+      <h1 class="font-display font-bold text-3xl sm:text-5xl leading-tight mb-5">Mis donaciones</h1>
+      <p class="text-blue-100 text-base sm:text-lg">Consulta tus donaciones y descarga tus certificados para la declaración de renta. Te enviamos un enlace seguro a tu correo: sin contraseñas.</p>
+    </div>
+  </section>
+
+  <section class="py-16 px-6 -mt-10">
+    <div class="max-w-3xl mx-auto">
+      <div id="md-acceso" class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+        <h2 class="font-display font-bold text-2xl text-cedine-blue mb-2">Entra con tu correo</h2>
+        <p class="text-sm text-slate-600 mb-5">Escribe el correo con el que reportaste tu donación. Si tiene donaciones registradas, te llega un enlace que vence en 30 minutos.</p>
+        <form id="md-form" class="flex flex-col sm:flex-row gap-3" novalidate>
+          <label for="md-email" class="sr-only">Correo electrónico</label>
+          <input id="md-email" type="email" required autocomplete="email" maxlength="150" placeholder="tucorreo@ejemplo.com" class="campo flex-1">
+          <input type="text" name="sitio" id="md-sitio" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+          <button id="md-boton" class="bg-cedine-orange-dark hover:brightness-110 text-white font-display font-bold px-6 py-3 rounded-full transition">Enviarme el enlace</button>
+        </form>
+        <p id="md-msg" class="mt-4 text-sm" role="status" aria-live="polite"></p>
+      </div>
+      <div id="md-panel" hidden></div>
+      <p class="text-xs text-slate-500 mt-6 text-center">¿Necesitas verificar un certificado? <a href="/verificar-donacion" class="underline">Verifícalo aquí</a> · Tratamos tus datos según nuestra <a href="/politica-de-datos" class="underline">Política de datos</a>.</p>
+    </div>
+  </section>
+  </main>
+
+  <div id="global-footer"></div>
+
+  <script src="assets/js/layout.js?v=20261211"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="assets/js/i18n.js?v=20261209"></script>
+  <script src="assets/js/main.js?v=20261209"></script>
+  <script src="assets/js/mis-donaciones.js?v=1"></script>
+</body>
+</html>

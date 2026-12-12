@@ -211,6 +211,10 @@
             <span aria-hidden="true">·</span>
             <a href="/transparencia" class="hover:text-cedine-orange underline underline-offset-4 transition">Transparencia (RTE)</a>
             <span aria-hidden="true">·</span>
+            <a href="/mis-donaciones" class="hover:text-cedine-orange underline underline-offset-4 transition">Mis donaciones</a>
+            <span aria-hidden="true">·</span>
+            <a href="/verificar-donacion" class="hover:text-cedine-orange underline underline-offset-4 transition">Verificar certificado</a>
+            <span aria-hidden="true">·</span>
             <a href="/transparencia#accesibilidad" class="hover:text-cedine-orange underline underline-offset-4 transition">Accesibilidad</a>
             <span aria-hidden="true">·</span>
             <button type="button" data-cookie-settings class="hover:text-cedine-orange underline underline-offset-4 transition">Configurar cookies</button>

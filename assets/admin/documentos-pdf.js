@@ -221,6 +221,26 @@
       return self;
     };
     /** firmas: [{ nombre, cargo, etiqueta, documento }] en 1 o 2 columnas */
+    /** Código QR de verificación (matriz de CedineQR) con un texto al lado */
+    this.verificacion = function (matriz, segs, o) {
+      o = o || {};
+      var lado = o.lado || 24;
+      asegurar(lado + 3);
+      var n = matriz.length, m = lado / n, y0 = y;
+      doc.setFillColor(0, 0, 0);
+      for (var f = 0; f < n; f++) {   // une módulos oscuros contiguos de cada fila: sin líneas finas entre cuadros
+        for (var c = 0; c < n; c++) {
+          if (!matriz[f][c]) continue;
+          var ini = c;
+          while (c + 1 < n && matriz[f][c + 1]) c++;
+          doc.rect(MX + ini * m, y0 + f * m, (c - ini + 1) * m + 0.02, m + 0.02, 'F');
+        }
+      }
+      y = y0 + 3.5;
+      self.parrafo(segs, { sangria: lado + 5, pt: o.pt || 8.5, justificar: false, despues: 0 });
+      y = Math.max(y, y0 + lado) + 3;
+      return self;
+    };
     this.firmas = function (lista) {
       var porFila = lista.length === 1 ? 1 : 2;
       for (var i = 0; i < lista.length; i += porFila) {

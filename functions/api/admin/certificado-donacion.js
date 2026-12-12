@@ -1,9 +1,11 @@
 /**
  * Fundación CEDINE · Envía por correo el certificado de donación al donante
- * Ruta: POST /api/admin/certificado-donacion   { id, pdf (base64) }
+ * Ruta: POST /api/admin/certificado-donacion   { id, pdf (base64), tipo?: 'anual' }
  * Solo administradores. El correo del destinatario se toma de la base de datos
- * (nunca del navegador). Requiere RESEND_API_KEY y AVISO_REMITENTE en Cloudflare.
+ * (nunca del navegador). Envía desde contacto@ con la API de Gmail (functions/_lib/correo.js).
  */
+import { enviarCorreo, correoConfigurado, destinoAvisos } from '../../_lib/correo.js';
+
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -54,7 +56,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const cfg = config(env);
     const actor = await exigirAdministrador(request, cfg);
-    if (!env.RESEND_API_KEY) return json({ error: 'El envío de correos no está configurado (RESEND_API_KEY). Descarga el PDF y envíalo desde tu correo.', sinCorreo: true }, 501);
+    if (!(await correoConfigurado(env))) return json({ error: 'El envío de correos no está configurado. Un administrador debe configurarlo en Panel → Correo. Mientras tanto, descarga el PDF y envíalo desde tu correo.', sinCorreo: true }, 501);
 
     let b;
     try { b = await request.json(); } catch (e) { return json({ error: 'Datos inválidos.' }, 400); }
@@ -65,31 +67,46 @@ export async function onRequestPost({ request, env }) {
       return json({ error: 'El PDF no es válido.' }, 400);
     }
 
-    const d = (await (await fetch(`${cfg.url}/rest/v1/donaciones?id=eq.${id}&select=id,nombre,email,estado,cert_consecutivo,valor_recibido`, { headers: hs(cfg) })).json())[0];
-    if (!d || d.estado !== 'aprobada' || !d.cert_consecutivo) return json({ error: 'Solo se envían certificados de donaciones aprobadas.' }, 400);
-
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: env.AVISO_REMITENTE || 'Fundación CEDINE <contacto@fundacioncedine.org>',
-        to: [d.email],
-        reply_to: (env.AVISO_CORREO || 'contacto@fundacioncedine.org').split(',')[0].trim(),
-        subject: `Certificado de donación ${d.cert_consecutivo} · Fundación CEDINE`,
-        text: [`Hola ${d.nombre}:`, '',
-          `Adjuntamos el certificado de donación ${d.cert_consecutivo} por ${pesos(d.valor_recibido)}, válido para el descuento tributario del artículo 257 del Estatuto Tributario.`,
-          '', 'Gracias por creer en los niños, niñas y familias que acompañamos.', '',
-          'Fundación CEDINE · NIT 900.773.102-4 · Bogotá D.C. · WhatsApp +57 317 263 7946'].join('\n'),
-        attachments: [{ filename: `${d.cert_consecutivo}.pdf`, content: pdf }]
-      })
-    });
-    if (!r.ok) {
-      const t = await r.text();
-      return json({ error: 'El servicio de correo rechazó el envío: ' + t.slice(0, 200) }, 502);
+    const anual = b.tipo === 'anual';
+    let d, tabla, consecutivo, valor, asunto, cuerpo;
+    if (anual) {
+      tabla = 'certificados_anuales';
+      d = (await (await fetch(`${cfg.url}/rest/v1/certificados_anuales?id=eq.${id}&select=id,nombre,email,estado,consecutivo,total,anio,cantidad`, { headers: hs(cfg) })).json())[0];
+      if (!d || d.estado !== 'vigente') return json({ error: 'Solo se envían certificados anuales vigentes.' }, 400);
+      consecutivo = d.consecutivo;
+      asunto = `Certificado anual de donaciones ${d.anio} (${consecutivo}) · Fundación CEDINE`;
+      cuerpo = [`Hola ${d.nombre}:`, '',
+        `Adjuntamos el certificado anual consolidado ${consecutivo}: ${d.cantidad} ${d.cantidad === 1 ? 'donación' : 'donaciones'} durante ${d.anio} por un total de ${pesos(d.total)}, para el descuento tributario del artículo 257 del Estatuto Tributario.`,
+        '', 'También puedes descargar tus certificados cuando quieras en https://fundacioncedine.org/mis-donaciones', '',
+        'Gracias por acompañarnos todo el año.', '', 'Fundación CEDINE · NIT 900.773.102-4 · Bogotá D.C. · WhatsApp +57 317 263 7946'];
+    } else {
+      tabla = 'donaciones';
+      d = (await (await fetch(`${cfg.url}/rest/v1/donaciones?id=eq.${id}&select=id,nombre,email,estado,cert_consecutivo,valor_recibido`, { headers: hs(cfg) })).json())[0];
+      if (!d || d.estado !== 'aprobada' || !d.cert_consecutivo) return json({ error: 'Solo se envían certificados de donaciones aprobadas.' }, 400);
+      consecutivo = d.cert_consecutivo;
+      asunto = `Certificado de donación ${consecutivo} · Fundación CEDINE`;
+      cuerpo = [`Hola ${d.nombre}:`, '',
+        `Adjuntamos el certificado de donación ${consecutivo} por ${pesos(d.valor_recibido)}, válido para el descuento tributario del artículo 257 del Estatuto Tributario.`,
+        '', 'También puedes descargar tus certificados cuando quieras en https://fundacioncedine.org/mis-donaciones', '',
+        'Gracias por creer en los niños, niñas y familias que acompañamos.', '',
+        'Fundación CEDINE · NIT 900.773.102-4 · Bogotá D.C. · WhatsApp +57 317 263 7946'];
     }
-    await fetch(`${cfg.url}/rest/v1/donaciones?id=eq.${id}`, { method: 'PATCH', headers: hs(cfg, { Prefer: 'return=minimal' }), body: JSON.stringify({ cert_enviado_en: new Date().toISOString() }) });
+
+    try {
+      await enviarCorreo(env, {
+        to: [d.email],
+        replyTo: (await destinoAvisos(env)).split(',')[0].trim(),
+        subject: asunto,
+        text: cuerpo.join('\n'),
+        attachments: [{ filename: `${consecutivo}.pdf`, content: pdf, type: 'application/pdf' }]
+      });
+    } catch (e) {
+      return json({ error: e.message }, 502);
+    }
+    await fetch(`${cfg.url}/rest/v1/${tabla}?id=eq.${id}`, { method: 'PATCH', headers: hs(cfg, { Prefer: 'return=minimal' }),
+      body: JSON.stringify(anual ? { enviado_en: new Date().toISOString() } : { cert_enviado_en: new Date().toISOString() }) });
     await fetch(`${cfg.url}/rest/v1/auditoria`, { method: 'POST', headers: hs(cfg, { Prefer: 'return=minimal' }),
-      body: JSON.stringify({ usuario: actor.id, usuario_email: actor.email, accion: 'ENVÍO', tabla: 'donaciones', registro: d.cert_consecutivo, despues: { para: d.email } }) }).catch(() => {});
+      body: JSON.stringify({ usuario: actor.id, usuario_email: actor.email, accion: 'ENVÍO', tabla, registro: consecutivo, despues: { para: d.email } }) }).catch(() => {});
     return json({ ok: true, para: d.email });
   } catch (e) {
     return json({ error: e.message || 'Error inesperado.' }, e.status || 500);

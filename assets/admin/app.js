@@ -12,7 +12,7 @@
   // ===========================================================================
   var SUPABASE_URL = 'https://sjfoivxzmaxaevsvjqcv.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_ateiww11CKWirRw0Vamh8g_wOf1vvAB';
-  var MINUTOS_INACTIVIDAD = 30;
+  var MINUTOS_INACTIVIDAD = 15;   // cierre automático de sesión sin actividad
   var POR_PAGINA = 25;
 
   var ROLES = {
@@ -152,24 +152,69 @@
   // ===========================================================================
   // Sesión, inactividad y verificación en dos pasos
   // ===========================================================================
-  var temporizador = null;
-  function reiniciarInactividad() {
-    clearTimeout(temporizador);
-    if (!S.sesion) return;
-    temporizador = setTimeout(function () {
-      toast('Cerramos tu sesión por inactividad.', 'info');
-      salir();
-    }, MINUTOS_INACTIVIDAD * 60000);
+  // La última actividad se guarda en localStorage (compartida por todas las pestañas)
+  // y se revisa cada segundo y al volver a la pestaña. Así la sesión también se cierra
+  // si el equipo se suspendió o si se cierra el navegador y se abre después del límite.
+  // ISO 27001 A.8.5 / Ley 1581: el panel maneja datos personales.
+  var CLAVE_ACTIVIDAD = 'cedine-admin-actividad', CLAVE_SALIDA = 'cedine-admin-salida';
+  var AVISO_SEG = 120, vigilante = null, avisoInact = null, ultimaEscritura = 0, memActividad = 0;
+  function leerActividad() { try { return Number(localStorage.getItem(CLAVE_ACTIVIDAD)) || 0; } catch (e) { return 0; } }
+  function marcarActividad(forzar) {
+    var ahora = Date.now();
+    memActividad = ahora;
+    if (!forzar && ahora - ultimaEscritura < 10000) return;   // escribe como máximo cada 10 s
+    ultimaEscritura = ahora;
+    try { localStorage.setItem(CLAVE_ACTIVIDAD, String(ahora)); } catch (e) { /* modo privado */ }
   }
-  ['click', 'keydown', 'mousemove', 'touchstart'].forEach(function (ev) {
-    document.addEventListener(ev, function () { if (S.sesion) reiniciarInactividad(); }, { passive: true });
+  function msInactivo() { return Date.now() - Math.max(leerActividad(), memActividad); }
+  function revisarInactividad() {
+    if (!S.sesion || !S.perfil) return;
+    var restante = MINUTOS_INACTIVIDAD * 60000 - msInactivo();
+    if (restante <= 0) { cerrarAvisoInact(); salir('Cerramos tu sesión por inactividad. Vuelve a ingresar para continuar.'); return; }
+    if (restante <= AVISO_SEG * 1000) mostrarAvisoInact(restante); else cerrarAvisoInact();
+  }
+  function reiniciarInactividad() {
+    marcarActividad(true);
+    clearInterval(vigilante);
+    vigilante = setInterval(revisarInactividad, 1000);
+  }
+  function mostrarAvisoInact(restante) {
+    if (!avisoInact) {
+      avisoInact = document.createElement('div');
+      avisoInact.setAttribute('role', 'alertdialog');
+      avisoInact.setAttribute('aria-labelledby', 'inact-titulo');
+      avisoInact.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9999;max-width:340px;background:#fff;border:2px solid #F28C28;border-radius:16px;padding:16px 18px;box-shadow:0 12px 32px rgba(15,43,72,.25);font-size:14px;color:#0F2B48';
+      avisoInact.innerHTML = '<p id="inact-titulo" style="font-weight:700;margin:0 0 4px">¿Sigues ahí?</p>' +
+        '<p style="margin:0 0 12px">Por seguridad cerraremos tu sesión en <strong data-seg></strong> por inactividad.</p>' +
+        '<button type="button" class="btn btn-primario btn-chico">Seguir conectado</button>';
+      avisoInact.querySelector('button').addEventListener('click', function () { marcarActividad(true); cerrarAvisoInact(); });
+      document.body.appendChild(avisoInact);
+      avisoInact.querySelector('button').focus();
+    }
+    var seg = Math.ceil(restante / 1000);
+    avisoInact.querySelector('[data-seg]').textContent = seg >= 60 ? Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') + ' min' : seg + ' s';
+  }
+  function cerrarAvisoInact() { if (avisoInact) { avisoInact.remove(); avisoInact = null; } }
+
+  ['click', 'keydown', 'mousemove', 'touchstart', 'wheel'].forEach(function (ev) {
+    document.addEventListener(ev, function () { if (S.sesion && !avisoInact) marcarActividad(false); }, { passive: true, capture: true });
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) revisarInactividad(); });
+  // Cerrar sesión en una pestaña la cierra en todas
+  window.addEventListener('storage', function (e) {
+    if (e.key === CLAVE_SALIDA && e.newValue && S.perfil) salir('Tu sesión se cerró en otra pestaña.', true);
   });
 
-  async function salir() {
-    clearTimeout(temporizador);
-    try { await sb.auth.signOut(); } catch (e) { /* sin conexión */ }
+  async function salir(mensaje, desdeOtraPestana) {
+    clearInterval(vigilante);
+    cerrarAvisoInact();
+    if (!desdeOtraPestana) { try { localStorage.setItem(CLAVE_SALIDA, String(Date.now())); } catch (e) {} }
+    try { localStorage.removeItem(CLAVE_ACTIVIDAD); } catch (e) {}
+    memActividad = 0;
+    // Cierre automático: solo este navegador (scope local). Botón «Cerrar sesión»: todas las sesiones.
+    try { await sb.auth.signOut(typeof mensaje === 'string' ? { scope: 'local' } : undefined); } catch (e) { /* sin conexión */ }
     S.sesion = null; S.perfil = null; S.vista = 'inicio';
-    pantallaLogin();
+    pantallaLogin(typeof mensaje === 'string' ? mensaje : null);
   }
 
   async function iniciar() {
@@ -177,10 +222,17 @@
     S.sesion = r.data && r.data.session;
     if (!S.sesion) return pantallaLogin(ES_RECUPERACION ? 'El enlace para recuperar la contraseña venció o ya se usó. Solicita uno nuevo.' : null);
     if (ES_RECUPERACION) return pantallaCambioPassword(false, true);
+    // Sesión guardada pero sin actividad reciente (navegador cerrado, equipo suspendido…)
+    if (msInactivo() > MINUTOS_INACTIVIDAD * 60000) {
+      try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* sin conexión */ }
+      S.sesion = null;
+      return pantallaLogin('Tu sesión se cerró por inactividad. Vuelve a ingresar.');
+    }
     await despuesDeLogin();
   }
 
   async function despuesDeLogin() {
+    marcarActividad(true);
     // ¿Necesita código de verificación en dos pasos?
     try {
       var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -308,6 +360,7 @@
     { id: 'historias', texto: 'Historias', icono: '💛', permiso: 'historias' },
     { id: 'maestro', texto: 'Listado maestro', icono: '📚', permiso: 'personal' },
     { id: 'usuarios', texto: 'Usuarios y roles', icono: '👥', permiso: 'usuarios' },
+    { id: 'correo', texto: 'Correo', icono: '✉️', permiso: 'usuarios' },
     { id: 'auditoria', texto: 'Auditoría', icono: '🔎', permiso: 'auditoria' },
     { id: 'cuenta', texto: 'Mi cuenta', icono: '🔐' }
   ];
@@ -1271,6 +1324,96 @@
   // ===========================================================================
   // AUDITORÍA
   // ===========================================================================
+  // ===========================================================================
+  // Correo de la web (Gmail SMTP con contraseña de aplicación) · solo administradores
+  // La contraseña viaja una sola vez al servidor, que la cifra; nunca vuelve al navegador.
+  // ===========================================================================
+  async function apiCorreo(metodo, cuerpo) {
+    var token = (await sb.auth.getSession()).data.session.access_token;
+    var r = await fetch('/api/admin/correo', {
+      method: metodo, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined
+    });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+    return j;
+  }
+
+  VISTAS.correo = async function (c) {
+    if (!puede('usuarios')) { c.innerHTML = '<p>No tienes permiso para ver esta sección.</p>'; return; }
+    c.innerHTML = encabezado('Correo de la web', 'Cuenta que envía las confirmaciones de donación, los avisos de mensajes y los certificados.') + '<p class="text-slate-500">Cargando…</p>';
+    var k;
+    try { k = await apiCorreo('GET'); } catch (e) { c.innerHTML = encabezado('Correo de la web') + '<p class="tarjeta p-6 text-red-700">' + esc(e.message) + '</p>'; return; }
+    var fecha = function (f) { return f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—'; };
+    var estado = k.activo ? '<span class="chip chip-verde">Envío activado</span>' : '<span class="chip chip-gris">Envío desactivado</span>';
+    var prueba = k.ultima_prueba ? ' <span class="chip ' + (k.ultima_prueba_ok ? 'chip-verde">Última prueba OK' : 'chip-rojo">Última prueba falló') + ' · ' + esc(fecha(k.ultima_prueba)) + '</span>' : '';
+    c.innerHTML = encabezado('Correo de la web', 'Cuenta que envía las confirmaciones de donación, los avisos de mensajes y los certificados.') +
+      '<div class="grid lg:grid-cols-2 gap-6">' +
+      '<section class="tarjeta p-6"><div class="flex flex-wrap gap-2 mb-5">' + estado + prueba + '</div>' +
+      '<form id="f-correo" class="space-y-4" novalidate autocomplete="off">' +
+      '<div><label class="etiqueta req" for="co-usuario">Cuenta que envía (Gmail / Google Workspace)</label><input id="co-usuario" type="email" class="input" value="' + esc(k.usuario) + '" placeholder="contacto@fundacioncedine.org"></div>' +
+      '<div><label class="etiqueta" for="co-nombre">Nombre que ve quien recibe</label><input id="co-nombre" class="input" maxlength="80" value="' + esc(k.remitente_nombre) + '"></div>' +
+      '<div><label class="etiqueta' + (k.tiene_clave ? '' : ' req') + '" for="co-clave">Contraseña de aplicación</label>' +
+      '<input id="co-clave" type="password" class="input font-mono" autocomplete="new-password" spellcheck="false" placeholder="' + (k.tiene_clave ? 'Guardada · termina en ' + esc(k.clave_pista) : 'xxxx xxxx xxxx xxxx') + '">' +
+      '<p class="ayuda">16 letras que genera Google (no es la contraseña normal de la cuenta). Se guarda cifrada y no se vuelve a mostrar' + (k.tiene_clave ? '; escribe una nueva solo si quieres cambiarla' : '') + '.</p></div>' +
+      '<div><label class="etiqueta" for="co-avisos">Correos que reciben los avisos de la web</label><input id="co-avisos" class="input" value="' + esc(k.aviso_correo) + '" placeholder="contacto@fundacioncedine.org">' +
+      '<p class="ayuda">Nuevas donaciones reportadas y mensajes del formulario de contacto. Varios separados por coma.</p></div>' +
+      '<details class="text-sm"><summary class="cursor-pointer text-slate-600">Opciones avanzadas</summary><div class="grid sm:grid-cols-2 gap-3 mt-3">' +
+      '<div><label class="etiqueta" for="co-servidor">Servidor</label><select id="co-servidor" class="input">' +
+      ['smtp.gmail.com', 'smtp-relay.gmail.com'].map(function (x) { return '<option' + (x === k.servidor ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="etiqueta" for="co-puerto">Puerto</label><select id="co-puerto" class="input">' +
+      [465, 587].map(function (x) { return '<option value="' + x + '"' + (x === k.puerto ? ' selected' : '') + '>' + x + (x === 465 ? ' (SSL, recomendado)' : ' (STARTTLS)') + '</option>'; }).join('') + '</select></div></div></details>' +
+      '<label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="co-activo"' + (k.activo ? ' checked' : '') + '> Envío activado</label>' +
+      '<div class="flex flex-wrap gap-2 pt-2"><button class="btn btn-primario" id="co-guardar">Guardar</button>' +
+      (k.tiene_clave ? '<button type="button" class="btn btn-secundario btn-chico" id="co-borrar">Borrar contraseña guardada</button>' : '') + '</div></form>' +
+      '<hr class="mt-6 mb-6"><h2 class="font-display font-bold text-lg text-cedine-blue mb-2">Enviar correo de prueba</h2>' +
+      '<div class="flex flex-col sm:flex-row gap-2"><input id="co-para" type="email" class="input" value="' + esc(S.perfil.email) + '" aria-label="Enviar la prueba a">' +
+      '<button type="button" class="btn btn-secundario whitespace-nowrap" id="co-probar">Enviar prueba</button></div>' +
+      '<p class="ayuda">Guarda primero. La prueba funciona aunque el envío esté desactivado.</p>' +
+      '<p class="text-xs text-slate-500 mt-4">Última modificación: ' + esc(fecha(k.actualizado_en)) + '</p></section>' +
+      '<aside class="tarjeta p-6 text-sm leading-relaxed"><h2 class="font-display font-bold text-lg text-cedine-blue mb-3">Cómo crear la contraseña de aplicación</h2>' +
+      '<ol class="list-decimal pl-5 space-y-2">' +
+      '<li>Inicia sesión en Google con la cuenta que envía (contacto@).</li>' +
+      '<li>Activa la <strong>Verificación en 2 pasos</strong> en <a class="underline" href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener">myaccount.google.com → Seguridad</a> (Google lo exige para crear contraseñas de aplicación).</li>' +
+      '<li>Abre <a class="underline" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>, escribe el nombre <em>Web CEDINE</em> y pulsa <strong>Crear</strong>.</li>' +
+      '<li>Copia las 16 letras, pégalas aquí, marca <strong>Envío activado</strong> y pulsa <strong>Guardar</strong>.</li>' +
+      '<li>Pulsa <strong>Enviar prueba</strong> y revisa tu bandeja.</li></ol>' +
+      '<p class="mt-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-3 text-xs">Si Google dice que la opción no está disponible, el administrador de Google Workspace debe permitirla en <em>admin.google.com → Seguridad → Verificación en 2 pasos</em>. Si cambias la contraseña normal de la cuenta, Google anula las contraseñas de aplicación: crea una nueva y pégala aquí.</p>' +
+      '<p class="mt-3 text-xs text-slate-500">Lo enviado por la web queda en «Enviados» de la cuenta y las respuestas llegan a su bandeja de entrada. Cada cambio y cada prueba quedan en Auditoría.</p></aside></div>';
+
+    $('#f-correo').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var b = $('#co-guardar'); b.disabled = true;
+      try {
+        var cuerpo = { usuario: $('#co-usuario').value, remitente_nombre: $('#co-nombre').value, aviso_correo: $('#co-avisos').value,
+          servidor: $('#co-servidor').value, puerto: Number($('#co-puerto').value), activo: $('#co-activo').checked };
+        var clave = $('#co-clave').value.replace(/\s+/g, '');
+        if (clave) cuerpo.clave = clave;
+        await apiCorreo('PUT', cuerpo);
+        $('#co-clave').value = '';
+        toast('Configuración de correo guardada.', 'ok');
+        VISTAS.correo(c);
+      } catch (err) { toast(err.message, 'error'); b.disabled = false; }
+    });
+    var borrar = $('#co-borrar');
+    if (borrar) borrar.addEventListener('click', async function () {
+      if (!(await confirmar('Borrar la contraseña de aplicación', 'La web dejará de enviar correos hasta que pegues una nueva.', 'Borrar', false))) return;
+      try {
+        await apiCorreo('PUT', { usuario: $('#co-usuario').value, remitente_nombre: $('#co-nombre').value, aviso_correo: $('#co-avisos').value,
+          servidor: $('#co-servidor').value, puerto: Number($('#co-puerto').value), activo: false, borrar_clave: true });
+        toast('Contraseña borrada. El envío quedó desactivado.', 'info'); VISTAS.correo(c);
+      } catch (err) { toast(err.message, 'error'); }
+    });
+    $('#co-probar').addEventListener('click', async function () {
+      var b = this; b.disabled = true; b.textContent = 'Enviando…';
+      try {
+        var r = await apiCorreo('POST', { accion: 'probar', para: $('#co-para').value.trim() });
+        toast('Prueba enviada a ' + r.para + '. Revisa la bandeja (y spam).', 'ok');
+      } catch (err) { toast(err.message, 'error'); }
+      VISTAS.correo(c);
+    });
+  };
+
   VISTAS.auditoria = async function (c) {
     c.innerHTML = encabezado('Auditoría', 'Últimos 300 eventos. Los registros de auditoría no se pueden modificar ni borrar desde el panel.') +
       '<div class="tarjeta p-4 mb-4 flex flex-col md:flex-row gap-3"><select id="at" class="input md:w-64" aria-label="Tabla"><option value="">Todo</option><option value="certificados">Certificados</option><option value="documentos">Documentos</option>' +

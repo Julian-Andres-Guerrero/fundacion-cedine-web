@@ -125,7 +125,9 @@
         { nombre: String(cfg.rep_legal_nombre || '').toUpperCase(), documento: 'C.C. ' + cfg.rep_legal_documento, cargo: 'Representante Legal', imagen: firmas[0] },
         { nombre: String(cfg.contador_nombre || '').toUpperCase(), documento: 'C.C. ' + (cfg.contador_documento || '') + ' · T.P. ' + cfg.contador_tp, cargo: 'Contador Público', imagen: firmas[1] }
       ]);
-      b.parrafo([{ t: 'Código de verificación: ' + x.cert_codigo, b: true }, ' · Radicado ' + x.radicado + ' · Documento firmado electrónicamente (Ley 527 de 1999). Para confirmar su autenticidad escriba a contacto@fundacioncedine.org o al WhatsApp +57 317 263 7946.'], { pt: 8.5, justificar: false });
+      var urlVer = 'https://fundacioncedine.org/verificar-donacion?c=' + x.cert_codigo;
+      b.verificacion(window.CedineQR.matriz(urlVer), [{ t: 'Código de verificación: ' + x.cert_codigo, b: true }, ' · Radicado ' + x.radicado + '. ',
+        'Documento firmado electrónicamente (Ley 527 de 1999). Verifica su autenticidad escaneando el código o en ', { t: 'fundacioncedine.org/verificar-donacion', b: true }, '.']);
     }, d);
     return res.blob;
   }
@@ -166,10 +168,154 @@
     A.ocupado(btn, false);
   }
 
+
+  // --- Certificado anual consolidado (CDA-001) -------------------------------
+  async function generarCertificadoAnual(c) {
+    var cfg = await config(true);
+    if (!cfg.contador_nombre || !cfg.contador_tp) throw new Error('Antes de emitir certificados registra el nombre y la tarjeta profesional del contador en Donaciones → Ajustes.');
+    if (!cfg.rep_legal_documento) throw new Error('Registra la cédula del representante legal en Donaciones → Ajustes.');
+    var rd = await sb.from('donaciones').select('id,fecha_recibido,cert_consecutivo,clase_bien,descripcion_especie,medio,valor_recibido,destinacion').in('id', c.donaciones).order('fecha_recibido');
+    if (rd.error) throw rd.error;
+    var dons = rd.data || [];
+    var firmas = await Promise.all([imagenFirma(cfg.firma_rep_path), imagenFirma(cfg.firma_contador_path)]);
+    var emision = (c.emitido_en || new Date().toISOString()).slice(0, 10);
+    var res = await window.CedineDocPDF.generar({
+      codigo: 'CDA-001', nombre: 'Certificado anual consolidado de donaciones', version: '01', vigencia: '2026-12-11', consecutivo: c.consecutivo
+    }, function (b, x, u) {
+      b.tamano(10);
+      b.titulo('CERTIFICADO ANUAL DE DONACIONES · AÑO GRAVABLE ' + x.anio, { pt: 16 });
+      b.subtitulo('Artículos 125-1, 125-3 y 257 del Estatuto Tributario · Artículo 1.2.1.4.3 del Decreto 1625 de 2016');
+      b.espacio(3);
+      b.parrafo(['Los suscritos ', { t: 'representante legal', b: true }, ' y ', { t: 'contador público', b: true }, ' de la ',
+        { t: 'FUNDACIÓN CENTRO DE DIAGNÓSTICO DE NECESIDADES EDUCATIVAS — CEDINE', b: true }, ', identificada con ', { t: 'NIT 900.773.102-4', b: true },
+        ', entidad sin ánimo de lucro con domicilio en ' + (cfg.ciudad || 'Bogotá D.C.') + ', ',
+        cfg.rte_activo ? 'contribuyente del Régimen Tributario Especial del impuesto sobre la renta (artículo 19 del Estatuto Tributario)' : 'entidad sin ánimo de lucro',
+        cfg.rte_activo && cfg.rte_resolucion ? ' (' + cfg.rte_resolucion + ')' : '', ','], { despues: 3 });
+      b.titulo('CERTIFICAN:', { pt: 12 });
+      b.parrafo(['Que durante el año gravable ', { t: String(x.anio), b: true }, ' la fundación recibió de ', { t: x.nombre, b: true },
+        ', identificado(a) con ' + (DOCS[x.tipo_documento] || x.tipo_documento) + ' ', { t: x.documento, b: true }, ', las siguientes donaciones, cada una con su certificado individual:'], { despues: 2 });
+      b.tabla(['Fecha', 'Certificado', 'Clase y forma', 'Destinación', 'Valor'], dons.map(function (d) {
+        var clase = d.clase_bien === 'especie' ? 'Especie: ' + (d.descripcion_especie || '') : 'Dinero · ' + (MEDIOS[d.medio] || d.medio);
+        return [u.fechaLarga(d.fecha_recibido).texto, d.cert_consecutivo || '—', clase, d.destinacion || '—', pesos(d.valor_recibido)];
+      }).concat([['', '', '', 'TOTAL ' + x.anio, pesos(x.total)]]), [0.17, 0.17, 0.24, 0.26, 0.16], { pt: 8.5 });
+      b.espacio(1);
+      b.parrafo(['Valor total donado en ' + x.anio + ': ', { t: pesos(x.total) + ' (' + valorEnLetras(Number(x.total)) + ')', b: true },
+        '. Tipo de entidad donataria: ', cfg.rte_activo ? 'entidad sin ánimo de lucro (fundación) del Régimen Tributario Especial, art. 19 del E.T.' : 'entidad sin ánimo de lucro (fundación).',
+        ' Las donaciones en dinero se recibieron en la cuenta de ' + (cfg.tipo_cuenta || 'ahorros').toLowerCase() + ' ' + (cfg.banco || 'Bancolombia') + ' No. ' + (cfg.numero_cuenta || '') + ' de la fundación.'], { despues: 2 });
+      if (cfg.rte_activo) {
+        b.parrafo(['La presente certificación consolida los certificados individuales relacionados, se expide con destino al donante para efectos del ', { t: 'descuento tributario del artículo 257 del Estatuto Tributario', b: true },
+          ', se entiende emitida bajo la gravedad del juramento y el valor certificado solo puede ser utilizado por el donante aquí identificado. No es un valor adicional a los certificados individuales.'], { despues: 2 });
+      } else {
+        b.parrafo([{ t: 'Nota: ', b: true }, 'esta constancia acredita la recepción de las donaciones; no otorga el descuento del artículo 257 del Estatuto Tributario.'], { despues: 2 });
+      }
+      b.parrafo(['Se expide en ' + (cfg.ciudad || 'Bogotá D.C.') + ', el ' + u.fechaLarga(emision).texto + '.']);
+      b.firmas([
+        { nombre: String(cfg.rep_legal_nombre || '').toUpperCase(), documento: 'C.C. ' + cfg.rep_legal_documento, cargo: 'Representante Legal', imagen: firmas[0] },
+        { nombre: String(cfg.contador_nombre || '').toUpperCase(), documento: 'C.C. ' + (cfg.contador_documento || '') + ' · T.P. ' + cfg.contador_tp, cargo: 'Contador Público', imagen: firmas[1] }
+      ]);
+      var urlVer = 'https://fundacioncedine.org/verificar-donacion?c=' + x.codigo;
+      b.verificacion(window.CedineQR.matriz(urlVer), [{ t: 'Código de verificación: ' + x.codigo, b: true }, ' · ' + x.cantidad + ' donación(es). ',
+        'Documento firmado electrónicamente (Ley 527 de 1999). Verifica su autenticidad escaneando el código o en ', { t: 'fundacioncedine.org/verificar-donacion', b: true }, '.']);
+    }, c);
+    return res.blob;
+  }
+
+  async function procesarAnual(anio, fila, enviar) {
+    var r = await sb.rpc('emitir_certificado_anual', { p_anio: anio, p_documento: fila.documento });
+    if (r.error) throw r.error;
+    var c = r.data, blob;
+    if (c.pdf_path) {
+      var dl = await sb.storage.from('documentos').download(c.pdf_path);
+      if (dl.error) throw dl.error;
+      blob = dl.data;
+    } else {
+      blob = await generarCertificadoAnual(c);
+      var path = 'donaciones/' + c.consecutivo.slice(4, 8) + '/' + c.consecutivo + '.pdf';
+      var up = await sb.storage.from('documentos').upload(path, blob, { contentType: 'application/pdf', upsert: false });
+      if (up.error && !/exists|duplicate/i.test(up.error.message || '')) throw up.error;
+      var reg = await sb.rpc('registrar_pdf_anual', { p_id: c.id, p_path: path, p_hash: await window.CedineDocPDF.sha256(blob) });
+      if (reg.error) throw reg.error;
+    }
+    if (!enviar) { A.descargarBlob(blob, c.consecutivo + '.pdf'); return c; }
+    var b64 = await new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1]); }; fr.readAsDataURL(blob); });
+    var token = (await sb.auth.getSession()).data.session.access_token;
+    var rr = await fetch('/api/admin/certificado-donacion', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ tipo: 'anual', id: c.id, pdf: b64 }) });
+    var j = await rr.json().catch(function () { return {}; });
+    if (!rr.ok) { var e = new Error(j.error || 'No se pudo enviar el correo.'); e.sinCorreo = j.sinCorreo; e.blob = blob; e.cert = c; throw e; }
+    return c;
+  }
+
+  var anioAnual = null;
+  async function anuales(cont, c) {
+    var hoy = new Date();
+    if (!anioAnual) anioAnual = hoy.getMonth() <= 2 ? hoy.getFullYear() - 1 : hoy.getFullYear();
+    var anios = [];
+    for (var a = hoy.getFullYear(); a >= Math.max(2024, hoy.getFullYear() - 5); a--) anios.push(a);
+    var r = await sb.rpc('donantes_del_anio', { p_anio: anioAnual });
+    if (r.error) { cont.innerHTML = '<p class="tarjeta p-6 text-red-700">' + esc(A.errorTexto(r.error)) + (/donantes_del_anio/.test(A.errorTexto(r.error)) ? ' · Ejecuta 09-donantes-certificado-anual.sql en Supabase.' : '') + '</p>'; return; }
+    var filas = r.data || [];
+    // Pendientes: sin emitir, o emitidos y aún no enviados (con el total al día)
+    var pendientes = filas.filter(function (f) { return !f.cert_id || (!f.cert_enviado_en && Number(f.cert_total) === Number(f.total)); });
+    var total = filas.reduce(function (t, f) { return t + Number(f.total); }, 0);
+    cont.innerHTML = '<div class="tarjeta p-5 mb-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">' +
+      '<div class="flex items-center gap-3"><label class="etiqueta mb-0" for="an-anio">Año gravable</label><select id="an-anio" class="input w-auto">' +
+      anios.map(function (a) { return '<option' + (a === anioAnual ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select>' +
+      '<span class="text-sm text-slate-600">' + filas.length + ' donante(s) · ' + pesos(total) + '</span></div>' +
+      (esAdmin() && pendientes.length ? '<button class="btn btn-primario" id="an-todos">✉️ Emitir y enviar a ' + pendientes.length + ' pendiente(s)</button>' : '') + '</div>' +
+      '<p class="text-xs text-slate-500 mb-3">Un certificado por donante con todas sus donaciones certificadas del año (CDA-001). No reemplaza los certificados individuales: los consolida. Si después se aprueba otra donación del mismo año, anula el anual y emítelo de nuevo.</p>' +
+      (filas.length ? '<div class="tarjeta overflow-x-auto"><table class="tabla"><thead><tr><th>Donante</th><th>Documento</th><th class="text-right">Donaciones</th><th class="text-right">Total</th><th>Certificado anual</th><th></th></tr></thead><tbody>' +
+      filas.map(function (f, i) {
+        var desact = f.cert_id && Number(f.cert_total) !== Number(f.total);
+        var estado = !f.cert_id ? '<span class="chip chip-naranja">Sin emitir</span>'
+          : desact ? '<span class="chip chip-rojo">Desactualizado</span> <span class="font-mono text-xs">' + esc(f.cert_consecutivo) + '</span>'
+          : '<span class="font-mono text-xs">' + esc(f.cert_consecutivo) + '</span> ' + (f.cert_enviado_en ? '<span class="chip chip-verde">Enviado</span>' : '<span class="chip chip-gris">No enviado</span>');
+        var acc = esAdmin() ? (desact ? '<button class="btn btn-chico btn-peligro" data-an="anular" data-i="' + i + '">Anular</button>'
+          : '<button class="btn btn-chico btn-primario" data-an="enviar" data-i="' + i + '">' + (f.cert_enviado_en ? 'Reenviar' : 'Emitir y enviar') + '</button> <button class="btn btn-chico btn-secundario" data-an="pdf" data-i="' + i + '">PDF</button>' +
+            (f.cert_id ? ' <button class="btn btn-chico btn-secundario" data-an="anular" data-i="' + i + '" title="Anular certificado anual">✕</button>' : '')) : '';
+        return '<tr><td>' + esc(f.nombre) + '<br><span class="text-xs text-slate-500">' + esc(f.email) + '</span></td><td class="font-mono text-xs">' + esc((DOCS[f.tipo_documento] || f.tipo_documento) + ' ' + f.documento) + '</td>' +
+          '<td class="text-right">' + f.cantidad + '</td><td class="text-right font-semibold whitespace-nowrap">' + pesos(f.total) + '</td><td>' + estado + '</td><td class="whitespace-nowrap">' + acc + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="tarjeta p-8 text-center text-slate-500">No hay donaciones certificadas en ' + anioAnual + '.</div>');
+
+    $('#an-anio', cont).addEventListener('change', function () { anioAnual = Number(this.value); anuales(cont, c); });
+    $$('[data-an]', cont).forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var f = filas[Number(b.dataset.i)], acc = b.dataset.an;
+        if (acc === 'anular') {
+          var motivo = await A.confirmar('Anular certificado anual ' + f.cert_consecutivo, '<p>El código de verificación dejará de ser válido. Luego podrás emitir uno nuevo con el total actualizado.</p>', 'Anular', true);
+          if (!motivo) return;
+          var ra = await sb.rpc('anular_certificado_anual', { p_id: f.cert_id, p_motivo: motivo });
+          if (ra.error) return A.toast(A.errorTexto(ra.error), 'error');
+          A.toast('Certificado anulado. Ya puedes emitir el actualizado.', 'info'); return anuales(cont, c);
+        }
+        A.ocupado(b, true, acc === 'pdf' ? 'Generando...' : 'Enviando...');
+        try {
+          var cert = await procesarAnual(anioAnual, f, acc === 'enviar');
+          if (acc === 'enviar') A.toast('Certificado ' + cert.consecutivo + ' enviado a ' + f.email + '.', 'ok');
+        } catch (e) {
+          if (e.sinCorreo && e.blob) { A.descargarBlob(e.blob, e.cert.consecutivo + '.pdf'); A.toast('El correo no está configurado (Panel → Correo). Se descargó el PDF para enviarlo manualmente.', 'info'); }
+          else A.toast(A.errorTexto(e), 'error');
+        }
+        anuales(cont, c);
+      });
+    });
+    var todos = $('#an-todos', cont);
+    if (todos) todos.addEventListener('click', async function () {
+      if (!(await A.confirmar('Emitir y enviar certificados anuales ' + anioAnual, '<p>Se emitirán y enviarán por correo <strong>' + pendientes.length + '</strong> certificado(s) anual(es). Puede tardar unos segundos por donante.</p>', 'Emitir y enviar'))) return;
+      var ok = 0, fallas = [];
+      for (var k = 0; k < pendientes.length; k++) {
+        todos.disabled = true; todos.textContent = 'Enviando ' + (k + 1) + ' de ' + pendientes.length + '…';
+        try { await procesarAnual(anioAnual, pendientes[k], true); ok++; }
+        catch (e) { fallas.push(pendientes[k].nombre + ': ' + A.errorTexto(e)); if (e.sinCorreo) break; }
+      }
+      A.toast(ok + ' certificado(s) enviado(s).' + (fallas.length ? ' Fallaron ' + fallas.length + ': ' + fallas[0] : ''), fallas.length ? 'error' : 'ok');
+      anuales(cont, c);
+    });
+  }
+
   // --- Vista principal -------------------------------------------------------
   var pestana = 'pendiente';
   A.VISTAS.donaciones = async function (c) {
-    var tabs = [['pendiente', '📥 Por verificar'], ['aprobada', '✅ Certificadas'], ['otras', '🗃️ Rechazadas y anuladas'], ['campanas', '🌡️ Campañas']];
+    var tabs = [['pendiente', '📥 Por verificar'], ['aprobada', '✅ Certificadas'], ['anual', '📅 Certificado anual'], ['otras', '🗃️ Rechazadas y anuladas'], ['campanas', '🌡️ Campañas']];
     if (esAdmin()) tabs.push(['transparencia', '📢 Transparencia'], ['ajustes', '⚙️ Ajustes del certificado']);
     c.innerHTML = A.encabezado('Donaciones', 'Verifica cada reporte contra el extracto de Bancolombia antes de aprobarlo. Al aprobar se emite el certificado CDO con consecutivo único (art. 1.2.1.4.3 DUR 1625 de 2016).',
       (esAdmin() ? '<button class="btn btn-secundario" id="dn-nueva">➕ Registrar donación recibida</button>' : '') + '<button class="btn btn-secundario" id="dn-export">⬇️ Exportar año (DON-001)</button>') +
@@ -180,6 +326,7 @@
     if ($('#dn-nueva', c)) $('#dn-nueva', c).addEventListener('click', function () { nuevaManual(c); });
     $('#dn-export', c).addEventListener('click', exportar);
     var cont = $('#dn-cont', c);
+    if (pestana === 'anual') return anuales(cont, c);
     if (pestana === 'campanas') return campanas(cont, c);
     if (pestana === 'ajustes') return ajustes(cont);
     if (pestana === 'transparencia') return transparencia(cont);

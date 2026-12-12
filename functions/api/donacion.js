@@ -3,12 +3,14 @@
  * Ruta: POST /api/donacion  (multipart/form-data, con el comprobante adjunto)
  *
  * Variables de Cloudflare: SUPABASE_URL, SUPABASE_SECRET_KEY
- * Opcionales: TURNSTILE_SECRET, RESEND_API_KEY, AVISO_CORREO, AVISO_REMITENTE
+ * Opcionales: TURNSTILE_SECRET. El correo se configura en Panel → Correo (functions/_lib/correo.js).
  *
  * El comprobante se guarda en el bucket PRIVADO "comprobantes"; la donación queda
  * "pendiente" hasta que un administrador la verifique contra el extracto bancario.
  * Ley 1581 de 2012: se exige la autorización de tratamiento de datos.
  */
+import { enviarCorreo, destinoAvisos } from '../_lib/correo.js';
+
 
 // Solo se certifican donaciones a la cuenta Bancolombia de la fundación (o en especie)
 const MEDIOS = ['breb', 'transferencia', 'consignacion', 'especie'];
@@ -159,26 +161,23 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const radicado = ((await ins.json())[0] || {}).radicado || '';
 
   // Correos (no retrasan la respuesta)
-  if (env.RESEND_API_KEY) {
-    const de = env.AVISO_REMITENTE || 'Fundación CEDINE <contacto@fundacioncedine.org>';
-    const enviar = (cuerpo) => fetch('https://api.resend.com/emails', {
-      method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo)
-    }).catch(() => {});
+  // Si el correo no está configurado, enviarCorreo falla y solo queda en el registro.
+  {
+    const enviar = (m) => enviarCorreo(env, m).catch((e) => console.error('correo', e.message));
     const tareas = [enviar({
-      from: de, to: [d.email], subject: `Recibimos tu donación · ${radicado} · Fundación CEDINE`,
+      to: [d.email], subject: `Recibimos tu donación · ${radicado} · Fundación CEDINE`,
       text: [`Hola ${d.nombre}:`, '', `¡Gracias por apoyar a la Fundación CEDINE! Recibimos el reporte de tu donación por ${pesos(d.valor_reportado)} (radicado ${radicado}).`,
         'Vamos a verificarla con nuestro extracto bancario y te enviaremos el certificado de donación a este correo.', '',
         'Si tienes preguntas, escríbenos por WhatsApp al +57 317 263 7946.', '', 'Fundación CEDINE · NIT 900.773.102-4 · Bogotá D.C.'].join('\n')
     })];
-    const avisoA = env.AVISO_CORREO || 'contacto@fundacioncedine.org';
-    tareas.push(enviar({
-      from: de, to: avisoA.split(',').map((x) => x.trim()), reply_to: d.email,
+    tareas.push(destinoAvisos(env).then((avisoA) => enviar({
+      to: avisoA.split(','), replyTo: d.email,
       subject: `Nueva donación por verificar ${radicado} · ${pesos(d.valor_reportado)} · ${d.nombre}`,
       text: [`Radicado: ${radicado}`, `Donante: ${d.nombre} (${d.tipo_documento} ${d.documento})`, `Valor reportado: ${pesos(d.valor_reportado)}`,
         `Fecha: ${d.fecha_donacion} · Medio: ${d.medio}${d.referencia ? ' · Ref. ' + d.referencia : ''}`, `Campaña: ${campana || '—'}`, '',
         'Verifícala contra el extracto y emite el certificado en https://fundacioncedine.org/admin/#donaciones',
         'Contiene datos personales: trátalos según la Política POL-001.'].join('\n')
-    }));
+    })));
     if (waitUntil) waitUntil(Promise.all(tareas));
   }
   return json({ ok: true, radicado }, 201);

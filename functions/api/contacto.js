@@ -5,13 +5,15 @@
  *   SUPABASE_URL, SUPABASE_SECRET_KEY
  * Opcionales:
  *   TURNSTILE_SECRET   → activa la verificación anti-robots de Cloudflare Turnstile
- *   RESEND_API_KEY     → envía un aviso por correo por cada mensaje nuevo (resend.com)
+ *   Correo             → aviso a contacto@ por cada mensaje nuevo (se configura en Panel → Correo)
  *   AVISO_CORREO       → a quién llega el aviso (p. ej. contacto@fundacioncedine.org)
  *   AVISO_REMITENTE    → remitente verificado en Resend (p. ej. "Web CEDINE <contacto@fundacioncedine.org>")
  * Protección: origen del sitio, campo trampa, tiempo mínimo de llenado,
  * límite de 3 envíos por visitante cada 10 minutos, validación de datos y
  * autorización de tratamiento de datos (Ley 1581 de 2012).
  */
+import { enviarCorreo, destinoAvisos } from '../_lib/correo.js';
+
 
 const TIPOS = ['Voluntariado', 'Donación en especie', 'Donación en dinero', 'Alianza empresarial', 'Cursos y formación', 'Validación de certificado', 'Otro'];
 const VERSION_POLITICA = 'POL-001 v01';
@@ -112,22 +114,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const fila = (await ins.json())[0] || {};
 
   // Aviso por correo al equipo (no retrasa la respuesta al visitante)
-  const avisoA = env.AVISO_CORREO || 'contacto@fundacioncedine.org';
-  if (env.RESEND_API_KEY) {
-    const aviso = fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: env.AVISO_REMITENTE || 'Web CEDINE <contacto@fundacioncedine.org>',
-        to: avisoA.split(',').map((x) => x.trim()),
-        reply_to: d.correo,
-        subject: `Nuevo mensaje ${fila.radicado || ''} · ${d.tipo_apoyo} · ${d.nombre}`,
-        text: [`Radicado: ${fila.radicado || ''}`, `Tipo: ${d.tipo_apoyo}`, `Nombre: ${d.nombre}`, `Organización: ${d.organizacion || '—'}`,
-          `Correo: ${d.correo}`, `Teléfono: ${d.telefono || '—'}`, '', d.mensaje, '',
-          'Gestiónalo en https://fundacioncedine.org/admin/#mensajes',
-          'Contiene datos personales: trátalos según la Política POL-001.'].join('\n')
-      })
-    }).catch(() => {});
+  {
+    const aviso = destinoAvisos(env).then((avisoA) => enviarCorreo(env, {
+      to: avisoA.split(','),
+      replyTo: d.correo,
+      subject: `Nuevo mensaje ${fila.radicado || ''} · ${d.tipo_apoyo} · ${d.nombre}`,
+      text: [`Radicado: ${fila.radicado || ''}`, `Tipo: ${d.tipo_apoyo}`, `Nombre: ${d.nombre}`, `Organización: ${d.organizacion || '—'}`,
+        `Correo: ${d.correo}`, `Teléfono: ${d.telefono || '—'}`, '', d.mensaje, '',
+        'Responde este correo para escribirle directamente a la persona.',
+        'Gestiónalo en https://fundacioncedine.org/admin/#mensajes',
+        'Contiene datos personales: trátalos según la Política POL-001.'].join('\n')
+    })).catch((e) => console.error('correo', e.message));
     if (waitUntil) waitUntil(aviso);
   }
   return json({ ok: true, radicado: fila.radicado || '' }, 201);
