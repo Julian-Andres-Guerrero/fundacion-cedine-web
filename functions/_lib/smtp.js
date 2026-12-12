@@ -9,11 +9,11 @@ const enc = new TextEncoder();
 const b64 = (t) => { const b = enc.encode(t); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); };
 const ESPERA_MS = 15000;
 
-function errorSmtp(r, paso) {
+function errorSmtp(r, paso, usuario) {
   const t = (r.texto || '').replace(/\s+/g, ' ').slice(0, 180);
   if (r.codigo === 534 || /application-specific password/i.test(t))
     return new Error('Gmail exige una contraseña de aplicación (no la contraseña normal de la cuenta). Créala en myaccount.google.com → Seguridad → Contraseñas de aplicaciones.');
-  if (r.codigo === 535) return new Error('Gmail rechazó el usuario o la contraseña de aplicación. Revísalos en Panel → Correo.');
+  if (r.codigo === 535) return new Error('Gmail rechazó el usuario «' + usuario + '» o la contraseña de aplicación. Revisa que el correo esté bien escrito (por ejemplo …@fundacioncedine.org) y que la contraseña de aplicación sea de esa misma cuenta.');
   if (paso === 'RCPT') return new Error('El servidor de correo rechazó el destinatario (' + r.codigo + '): ' + t);
   if (r.codigo === 421 || r.codigo === 454 || r.codigo === 550 && /limit/i.test(t)) return new Error('Gmail limitó temporalmente los envíos (' + r.codigo + '). Intenta más tarde.');
   return new Error('El servidor de correo respondió ' + r.codigo + ' en ' + paso + ': ' + t);
@@ -49,13 +49,13 @@ export async function enviarSmtp(o) {
   async function orden(linea, esperados, paso) {
     await escribir(linea + '\r\n');
     const r = await leer();
-    if (!esperados.includes(r.codigo)) throw errorSmtp(r, paso);
+    if (!esperados.includes(r.codigo)) throw errorSmtp(r, paso, o.usuario);
     return r;
   }
 
   try {
     let r = await leer();
-    if (r.codigo !== 220) throw errorSmtp(r, 'conexión');
+    if (r.codigo !== 220) throw errorSmtp(r, 'conexión', o.usuario);
     await orden('EHLO fundacioncedine.org', [250], 'EHLO');
     if (puerto !== 465) {
       await orden('STARTTLS', [220], 'STARTTLS');

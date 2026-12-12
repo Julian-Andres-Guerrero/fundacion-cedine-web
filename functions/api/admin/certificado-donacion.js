@@ -101,7 +101,7 @@ export async function onRequestPost({ request, env }) {
         attachments: [{ filename: `${consecutivo}.pdf`, content: pdf, type: 'application/pdf' }]
       });
     } catch (e) {
-      return json({ error: e.message }, 502);
+      return json({ error: e.message }, 424);
     }
     await fetch(`${cfg.url}/rest/v1/${tabla}?id=eq.${id}`, { method: 'PATCH', headers: hs(cfg, { Prefer: 'return=minimal' }),
       body: JSON.stringify(anual ? { enviado_en: new Date().toISOString() } : { cert_enviado_en: new Date().toISOString() }) });

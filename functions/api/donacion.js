@@ -143,7 +143,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const up = await fetch(`${url}/storage/v1/object/comprobantes/${path}`, {
       method: 'POST', headers: { ...h, 'Content-Type': tipo[0], 'x-upsert': 'false' }, body: bytes
     });
-    if (!up.ok) return json({ error: 'No pudimos guardar el comprobante. Intenta de nuevo.' }, 502);
+    if (!up.ok) return json({ error: 'No pudimos guardar el comprobante. Intenta de nuevo.' }, 424);
   } else if (d.clase_bien === 'dinero') {
     return json({ error: 'Adjunta el comprobante de la transferencia o consignación.' }, 400);
   }
@@ -156,7 +156,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   });
   if (!ins.ok) {
     if (path) await fetch(`${url}/storage/v1/object/comprobantes/${path}`, { method: 'DELETE', headers: h }).catch(() => {});
-    return json({ error: 'No pudimos registrar tu donación en este momento. Escríbenos por WhatsApp al +57 317 263 7946.' }, 502);
+    return json({ error: 'No pudimos registrar tu donación en este momento. Escríbenos por WhatsApp al +57 317 263 7946.' }, 424);
   }
   const radicado = ((await ins.json())[0] || {}).radicado || '';
 

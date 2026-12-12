@@ -66,7 +66,7 @@ async function supa(cfg, ruta, opciones = {}) {
   if (!r.ok) {
     const msg = (cuerpo && (cuerpo.msg || cuerpo.message || cuerpo.error_description || cuerpo.error)) || ('HTTP ' + r.status);
     const err = new Error(traducirError(String(msg)));
-    err.status = r.status >= 500 ? 502 : 400;
+    err.status = r.status >= 500 ? 424 : 400;
     throw err;
   }
   return cuerpo;

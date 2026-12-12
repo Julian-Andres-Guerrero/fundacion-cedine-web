@@ -1335,7 +1335,7 @@
       body: cuerpo ? JSON.stringify(cuerpo) : undefined
     });
     var j = await r.json().catch(function () { return {}; });
-    if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+    if (!r.ok) throw new Error(j.error || ('El servidor respondió ' + r.status + ' sin detalle. Revisa que el correo y la contraseña de aplicación sean correctos e intenta de nuevo.'));
     return j;
   }
 

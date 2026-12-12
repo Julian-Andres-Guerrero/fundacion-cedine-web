@@ -98,5 +98,5 @@ export const onRequestPost = ({ request, env }) => manejar(request, env, async (
   await fetch(`${cfg.url}/rest/v1/config_correo?id=eq.1`, { method: 'PATCH', headers: hs(cfg, { Prefer: 'return=minimal' }),
     body: JSON.stringify({ ultima_prueba: new Date().toISOString(), ultima_prueba_ok: ok }) }).catch(() => {});
   await auditar(cfg, actor, 'PRUEBA', 'correo', { para, ok });
-  return ok ? json({ ok: true, para }) : json({ error: mensaje }, 502);
+  return ok ? json({ ok: true, para }) : json({ error: mensaje }, 424);
 });

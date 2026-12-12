@@ -110,7 +110,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       origen: limpiar(request.headers.get('Referer') || '', 200) || null
     })
   });
-  if (!ins.ok) return json({ error: 'No pudimos guardar tu mensaje en este momento.' }, 502);
+  if (!ins.ok) return json({ error: 'No pudimos guardar tu mensaje en este momento.' }, 424);
   const fila = (await ins.json())[0] || {};
 
   // Aviso por correo al equipo (no retrasa la respuesta al visitante)
